@@ -6,7 +6,7 @@ import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-const out = resolve(process.argv[2] || 'store/screenshots/phone');
+const out = resolve(process.argv[2] || 'store/screenshots/raw/phone');
 const W = +(process.argv[3] || 412), H = +(process.argv[4] || 824), SCALE = +(process.argv[5] || 2.625);
 const URL0 = 'http://localhost:5180/index.html';
 mkdirSync(out, { recursive: true });
@@ -36,13 +36,13 @@ try {
   await send('Page.navigate', { url: URL0 }); await sleep(1500);
   // a believable profile for the pictures
   await js(`const k='oq.progress.v1'; const p=JSON.parse(localStorage.getItem(k)||'{}'); p.name='Alex'; p.xp=1840; p.rating=1160; p.streak={days:6,last:new Date().toDateString()};
-    p.settings=Object.assign(p.settings||{}, {board:'green', pieces:'cburnett', appearance:'dark', sound:false});
-    p.openings=Object.assign(p.openings||{}, {italian:{lesson:true,perfectLesson:true,levels:{1:{stars:3,wins:1},2:{stars:3,wins:1},3:{stars:2,wins:1}},best:3}, 'caro-kann':{lesson:true,levels:{1:{stars:2,wins:1}},best:1}});
+    p.settings=Object.assign(p.settings||{}, {board:'green', pieces:'cburnett', appearance:'dark', sound:false, onboarded:true});
+    p.openings=Object.assign(p.openings||{}, {italian:{lesson:true,perfectLesson:true,levels:{1:{stars:3,wins:1},2:{stars:3,wins:1},3:{stars:2,wins:1}},best:3,vars:{'giuoco-piano':{lesson:true,drill:true},'evans-gambit':{lesson:true}}}, 'caro-kann':{lesson:true,levels:{1:{stars:2,wins:1}},best:1}});
     localStorage.setItem(k, JSON.stringify(p));`);
   await send('Page.navigate', { url: URL0 }); await sleep(1800);
   await shot('1-home');
   await tab('Openings'); await shot('2-openings');
-  await js(`document.querySelector('.ocard, [class*=card]').click(); await new Promise(r=>setTimeout(r,500)); window.scrollTo(0, 330);`); await shot('3-level-path');
+  await js(`document.querySelector('.ocard, [class*=card]').click(); await new Promise(r=>setTimeout(r,500)); document.querySelector('.vars').scrollIntoView(); window.scrollBy(0,-70);`); await shot('3-variations');
   await js(`window.scrollTo(0,0); document.querySelectorAll('.pcircle')[3].click(); await new Promise(r=>setTimeout(r,500)); [...document.querySelectorAll('.modal button')].find(x=>/Start|Play/.test(x.textContent)).click(); await new Promise(r=>setTimeout(r,2500));`);
   await shot('4-level-game');
   await send('Page.navigate', { url: URL0 }); await sleep(1500);

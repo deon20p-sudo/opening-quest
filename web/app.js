@@ -9,6 +9,8 @@ import { P, save, resetAll, rankFor, openingProgress, mastery, isLevelUnlocked, 
 import { sfx } from './sfx.js';
 import { applyTheme, themePicker, setAppearance } from './themes.js';
 import { icon } from './icons.js';
+import { maybeShowOnboarding, showOnboarding } from './onboarding.js';
+import { shareText, openExternal, feedbackMail, DEFAULT_SHARE, STORE_URL } from './share.js';
 
 const glyph = (x) => (/^[a-z]+$/.test(x || '') ? icon(x) : esc(x || ''));
 const portrait = (b, cls = '') => `<img class="portrait ${cls}" src="${b.img}" alt="" loading="lazy">`;
@@ -451,6 +453,15 @@ const SCREENS = {
         <label class="switch"><input type="checkbox" id="vib" ${P.settings.vibrate ? 'checked' : ''}><span>Vibration</span></label>
       </section>
       <section class="card"><h3>Default help in games</h3>${assistControls()}</section>
+      <section class="card"><h3>Share & feedback</h3>
+        <p class="muted small">Enjoying the app? Send it to a friend. You can edit the message first.</p>
+        <textarea id="shareMsg" class="share-msg" aria-label="Share message">${esc(DEFAULT_SHARE)}</textarea>
+        <div class="btn-col">
+          <button class="btn primary" id="shareBtn">${icon('handshake')}Share Opening Quest</button>
+          <button class="btn ghost" id="fbBtn">${icon('bulb')}Send feedback or report a bug</button>
+          <button class="btn ghost" id="rateBtn">${icon('star')}Rate on Google Play</button>
+          <button class="btn ghost" id="tourBtn">${icon('compass')}Show the welcome tour</button>
+        </div></section>
       <section class="card danger"><h3>Reset</h3><p class="muted">Delete all progress, XP and achievements on this phone.</p><button class="btn ghost" id="reset">Reset progress</button></section>
       <p class="muted center small">Opening Quest is free software (GPL-3.0) · <a href="https://github.com/deon20p-sudo/opening-quest" target="_blank" rel="noopener">Source code</a> · <a href="https://deon20p-sudo.github.io/opening-quest/privacy-policy.html" target="_blank" rel="noopener">Privacy</a><br>Stockfish 17.1 (GPLv3) · chessground (GPLv3) · chess.js (BSD) · piece sets from Lichess · sounds from Kenney (CC0)<br>Chess.com import uses their public API. Not affiliated with Chess.com.</p>`;
     main.querySelector('#name').onchange = (e) => { P.name = e.target.value.trim() || 'Player'; save(); };
@@ -471,6 +482,29 @@ const SCREENS = {
     hp.forEach((b) => { b.onclick = () => { P.settings.arrowHold = b.dataset.h; save(); drawHold(); sfx.tap(); }; });
     drawHold();
     wireAssists(main);
+    main.querySelector('#shareBtn').onclick = async () => {
+      const r = await shareText(main.querySelector('#shareMsg').value.trim() || DEFAULT_SHARE);
+      if (r === 'copied') toast({ icon: 'check', name: 'Copied', desc: 'The message and link are copied. Paste them anywhere.' });
+      else if (r === 'failed') toast({ icon: 'alert', name: 'Could not share', desc: STORE_URL });
+    };
+    main.querySelector('#rateBtn').onclick = () => openExternal(STORE_URL);
+    main.querySelector('#tourBtn').onclick = () => showOnboarding();
+    main.querySelector('#fbBtn').onclick = () => {
+      let kind = 'idea', text = '';
+      modal({
+        icon: 'bulb', title: 'Send feedback',
+        body: `<p class="muted">Ideas, bugs, a wrong move in a lesson — everything helps. It opens your email app with the message ready to send.</p>
+          <div class="seg" id="fbKind"><button data-k="idea" class="on">Suggestion</button><button data-k="bug">Bug</button></div>
+          <textarea id="fbText" class="share-msg" placeholder="What happened, or what would you like?" aria-label="Your feedback"></textarea>`,
+        buttons: [
+          { label: 'Write email', primary: true, run: () => openExternal(feedbackMail(kind, text)) },
+          { label: 'Cancel' },
+        ],
+      });
+      const m = document.getElementById('modal');
+      m.querySelector('#fbText').oninput = (e) => { text = e.target.value; };
+      m.querySelectorAll('#fbKind button').forEach((b) => { b.onclick = () => { kind = b.dataset.k; m.querySelectorAll('#fbKind button').forEach((x) => x.classList.toggle('on', x === b)); }; });
+    };
     main.querySelector('#reset').onclick = () => modal({
       icon: 'alert', tone: 'bad', title: 'Delete all progress?', body: '<p>XP, levels, stars, achievements and saved games on this phone will be deleted. This cannot be undone.</p>',
       buttons: [{ label: 'Delete everything', primary: true, run: () => { resetAll(); stack.length = 0; show('home'); } }, { label: 'Cancel' }],
@@ -557,11 +591,11 @@ function levelSheet(o, L) {
   modal({
     img: botP.img,
     title: `Level ${L} · ${botP.name}`,
-    body: `<p>Rated <b>${lv.elo}</b>. Play the <b>${esc(o.name)}</b> as ${o.side === 'w' ? 'White' : 'Black'} — this bot answers with a new variation, then tries to beat you.</p>
+    body: `<p>Rated <b>${lv.elo}</b>. Play the <b>${esc(o.name)}</b> as ${o.side === 'w' ? 'White' : 'Black'} — the bot plays its side of the opening line you choose below, then tries to beat you.</p>
       <p class="muted">You have three lives for moves that leave the opening.</p>
       ${mile ? `<p class="mile-note">Win to earn the title <b>${mile.title}</b> in this opening.</p>` : ''}
       ${prog ? `<p>Best result: ${prog.stars} of 3 stars</p>` : ''}
-      ${(o.variations || []).length ? `<label class="sheet-var"><span>Opening line</span><select id="lvVar">
+      ${(o.variations || []).length ? `<label class="sheet-var"><span>Choose bot opening line</span><select id="lvVar">
         <option value="level">Level ${L}'s own line (${esc(lv.label)})</option>
         ${o.variations.map((v) => `<option value="${v.id}">${esc(v.name)}</option>`).join('')}
         <option value="random">Random variation</option>
@@ -650,6 +684,7 @@ async function boot() {
   applyBoardTheme();
   checkAchievements(achCtx());
   show('home');
+  maybeShowOnboarding();
   // warm up the engines in the background so the first game starts instantly
   setTimeout(() => engines(), 400);
 }

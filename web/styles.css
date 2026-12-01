@@ -543,7 +543,7 @@ cg-board square.check { background: radial-gradient(ellipse at center, rgba(235,
 .var-card.done { border-color: color-mix(in srgb, var(--good) 45%, var(--line)); }
 .var-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 15.5px; }
 .var-head .learned { font-size: 12px; }
-.var-moves { white-space: normal; overflow-wrap: anywhere; margin-top: 10px; font-size: 13px; line-height: 1.75; }
+.var-moves { white-space: normal; margin-top: 10px; font-size: 13px; line-height: 1.75; }
 .var-moves .pre { opacity: .5; }
 .var-idea { color: var(--ink-2); font-size: 13.5px; margin: 10px 0 12px; }
 .btn.sm { padding: 9px 12px; font-size: 14px; min-height: 0; }
@@ -551,3 +551,25 @@ cg-board square.check { background: radial-gradient(ellipse at center, rgba(235,
 .var-card .row2 .btn { padding: 9px 6px; gap: 5px; }
 .m-body .sheet-var { display: flex; flex-direction: column; gap: 6px; text-align: left; margin-top: 12px; font-size: 13px; color: var(--ink-2); }
 .m-body .sheet-var select { width: 100%; padding: 11px 12px; border-radius: 12px; background: var(--bg); color: var(--ink); border: 1px solid var(--line-2); font: 500 15px var(--sans); }
+
+/* first-launch walkthrough */
+.onb { position: fixed; inset: 0; z-index: 80; background: rgba(5, 6, 8, 0.78); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 18px; animation: fade .2s ease-out; }
+.onb.out { opacity: 0; transition: opacity .2s; }
+.onb-card { position: relative; width: 100%; max-width: 400px; background: var(--surface); border: 1px solid var(--line-2); border-radius: 22px; padding: 34px 22px 20px; text-align: center; box-shadow: 0 30px 80px rgba(0,0,0,.55); animation: rise .25s ease-out; }
+.onb-skip { position: absolute; top: 12px; right: 14px; color: var(--ink-3); font-weight: 600; font-size: 14px; padding: 8px; }
+.onb-icon { width: 76px; height: 76px; margin: 0 auto 6px; border-radius: 50%; display: grid; place-items: center; background: rgba(224,115,31,.14); color: var(--accent); }
+.onb-icon .ic { width: 38px; height: 38px; }
+.onb h2 { font: 600 23px/1.2 var(--serif); margin: 12px 0 8px; }
+.onb p { color: var(--ink-2); font-size: 15px; line-height: 1.55; min-height: 96px; margin: 0; }
+.onb-dots { display: flex; gap: 7px; justify-content: center; margin: 18px 0; }
+.onb-dots i { width: 7px; height: 7px; border-radius: 99px; background: var(--line-2); transition: width .2s; }
+.onb-dots i.on { width: 22px; background: var(--accent); }
+.onb-btns { display: flex; gap: 10px; }
+.onb-btns .btn { flex: 1; }
+@keyframes fade { from { opacity: 0; } }
+
+/* share & feedback */
+.share-msg { width: 100%; box-sizing: border-box; min-height: 92px; resize: vertical; border-radius: 12px; padding: 10px 12px; background: var(--bg); color: var(--ink); border: 1px solid var(--line-2); font: 14px/1.45 var(--sans); margin: 4px 0 10px; }
+.btn-col { display: grid; gap: 10px; }
+.btn-col .btn { width: 100%; }
+.var-moves span, .var-moves i { white-space: nowrap; }

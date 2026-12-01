@@ -7,7 +7,7 @@ Your links are filled in: privacy policy https://deon20p-sudo.github.io/opening-
 
 | File | What it's for |
 |---|---|
-| `dist/OpeningQuest-1.7.1.aab` | The app bundle you upload (signed with your upload key, targets Android 16 / API 36) |
+| `dist/OpeningQuest-1.8.0.aab` | The app bundle you upload (signed with your upload key, targets Android 16 / API 36) |
 | `android/upload-keystore.jks` + `android/upload-keystore-password.txt` | Your **upload key**. Back both up (USB stick + cloud). If you lose them you must ask Google to reset the key. Never share them. |
 | `store/graphics/icon-512.png` | App icon (512 × 512) |
 | `store/graphics/feature-graphic-1024x500.png` | Feature graphic (1024 × 500) |
@@ -149,49 +149,52 @@ Opening Quest: Chess Openings
 
 **Short description** (max 80):
 ```
-Learn 46 chess openings, beat 10 bot levels in each, and analyse your games.
+Chess openings trainer: learn 46 openings, play chess bots, analyse your games.
 ```
 
 **Full description** (max 4000):
 ```
-Master the chess openings, one move at a time.
+Learn chess openings the fun way. Opening Quest is a chess openings trainer with guided lessons, 178 opening variations, chess bots at every level and Stockfish game analysis – free, offline, with no ads.
 
-Opening Quest teaches you 46 openings – from the Italian Game and Ruy López to the Sicilian, Caro-Kann, King's Indian and London – and then makes you prove them against bots that get stronger every level.
+Whether you are a beginner learning your first chess opening or a club player building an opening repertoire, Opening Quest teaches you the moves AND the ideas, then lets you practise them against chess AI opponents that get stronger every level.
 
-LEARN EVERY OPENING
-• Guided lessons: an arrow shows the next move and every move is explained in plain English
-• Wrong move? A ✕ appears beside the piece and the move is taken back so you can try again
-• Drills: play the line from memory, with no arrows
-• 178 named variations – Najdorf, Winawer, Marshall, Berlin and more – each with its own lesson and drill
+♟ LEARN CHESS OPENINGS STEP BY STEP
+• 46 chess openings for White and Black: Italian Game, Ruy López, Sicilian Defence (Najdorf, Dragon), French, Caro-Kann, Queen's Gambit, London System, King's Indian, Scandinavian, Vienna, King's Gambit and more
+• Guided chess lessons: a green arrow shows the next move and every move is explained in plain English
+• Wrong move? It is taken back so you can try again
+• Drills test your opening memory with no arrows
 
-10 LEVELS PER OPENING
-• Each level's bot answers with a different variation and plays stronger (400 → 2200)
-• Play your opening correctly, then beat the bot
-• Earn stars and titles: Strong Beginner, Intermediate, Advanced and Master
+📚 178 NAMED VARIATIONS
+• Learn the main lines you will meet in real games: Najdorf English Attack, Winawer, Marshall Attack, Berlin Defence, Fried Liver Attack, Evans Gambit, Stafford Gambit traps and many more
+• Every variation has its own lesson, drill and bot game
 
-9 BOTS WITH PERSONALITY
-• Friendly coaches, patient teachers and trash-talking rivals
-• Pick any rating from 400 to 2500 and play as White, Black or random
+🤖 PLAY CHESS AGAINST BOTS
+• 10 levels per opening: choose the bot's opening line, play your side from memory, then beat the bot
+• 9 chess bots with personality, from 400 rating up to full-strength Stockfish
+• Play as White, Black or random; unfinished games are saved
+• Earn stars, XP and titles: Strong Beginner, Intermediate, Advanced and Master
 
-ANALYSE YOUR GAMES
-• Import your recent Chess.com games by username, or paste any PGN
-• Every move checked by the built-in Stockfish engine
-• Accuracy, an evaluation graph, your key mistakes and what you should have played instead
+📈 CHESS GAME ANALYSIS
+• Import your Chess.com games by username or paste any PGN
+• Every move checked by the Stockfish 17 chess engine, right on your phone
+• Accuracy, evaluation graph, blunders and mistakes, and the best move you missed
 
-PLAY YOUR WAY
-• Advantage bar, move grades and hints – or switch them all off and get a review at the end
+🎨 PLAY YOUR WAY
+• Advantage bar, move grades, hints and coach tips – or turn them all off
 • Confirm moves, premoves, hold-and-drag arrows, take-backs
-• 9 boards, 7 piece sets, dark and light mode
+• 9 chess boards, 7 piece sets, dark mode and light mode
 • Works offline. No ads, no account, no tracking.
 
-Opening Quest is free and open source (GPL-3.0). Source code: https://github.com/deon20p-sudo/opening-quest
+Opening Quest is a free chess trainer for kids, teens and adults who want to improve at chess, win more games and stop getting lost in the opening.
+
+Free and open source (GPL-3.0). Source code: https://github.com/deon20p-sudo/opening-quest
 Uses Stockfish 17.1 (GPL-3.0). Not affiliated with Chess.com.
 ```
 
 **Graphics**
 - App icon: `store/graphics/icon-512.png`
 - Feature graphic: `store/graphics/feature-graphic-1024x500.png`
-- Phone screenshots (2–8): all 8 from `store/screenshots/phone/` in number order
+- Phone screenshots (2–8): all 8 from `store/screenshots/phone/` in number order (they have captions; delete the old ones in Play Console first). Rebuild them with `node tools/store-screenshots.mjs` then `node tools/store-captions.mjs`.
 - Tablet screenshots: optional. Skip, or upload the phone ones if Play insists.
 - Video: optional. Leave empty.
 
@@ -211,8 +214,8 @@ Uses Stockfish 17.1 (GPL-3.0). Not affiliated with Chess.com.
 ## Step 7 – Closed test (needed before production for new personal accounts)
 
 1. Testing → **Closed testing** → Create track (e.g. "Testers") → **Create new release**.
-2. Upload `dist/OpeningQuest-1.7.1.aab`.
-3. Release name: `1.7.1`. Release notes:
+2. Upload `dist/OpeningQuest-1.8.0.aab`.
+3. Release name: `1.8.0`. Release notes:
    ```
    <en-US>
    First release: 46 openings, 10 levels each, 9 bots, Chess.com game analysis, boards, piece sets, light mode.

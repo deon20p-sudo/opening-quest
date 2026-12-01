@@ -88,6 +88,25 @@ public class MainActivity extends Activity {
 
     /** Lets the web app switch the system bars between light and dark mode. */
     private class Bridge {
+        /** Opens the phone's share sheet (WhatsApp, Messages, email, ...). */
+        @JavascriptInterface
+        public void share(final String text) {
+            runOnUiThread(() -> {
+                Intent i = new Intent(Intent.ACTION_SEND);
+                i.setType("text/plain");
+                i.putExtra(Intent.EXTRA_TEXT, text);
+                try { startActivity(Intent.createChooser(i, "Share Opening Quest")); } catch (Exception ignored) { }
+            });
+        }
+
+        /** Opens an outside link (store page, email) in the right app. */
+        @JavascriptInterface
+        public void openUrl(final String url) {
+            runOnUiThread(() -> {
+                try { startActivity(new Intent(url.startsWith("mailto:") ? Intent.ACTION_SENDTO : Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception ignored) { }
+            });
+        }
+
         @JavascriptInterface
         public void setTheme(final boolean light, final String bg) {
             runOnUiThread(() -> {

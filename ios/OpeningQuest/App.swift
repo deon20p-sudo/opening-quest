@@ -89,7 +89,8 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
     // Links to other sites open in Safari.
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
                  decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
-        if let url = action.request.url, url.scheme != "app", action.navigationType == .linkActivated {
+        if let url = action.request.url, url.scheme != "app", url.scheme != "about",
+           action.navigationType == .linkActivated || ["mailto", "https", "http", "itms-apps"].contains(url.scheme ?? "") {
             UIApplication.shared.open(url)
             decisionHandler(.cancel)
             return

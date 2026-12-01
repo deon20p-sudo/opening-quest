@@ -12,3 +12,4 @@ tools/bin/
 node_modules/
 .claude/
 *.log
+store/screenshots/raw/
