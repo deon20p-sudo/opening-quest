@@ -149,30 +149,36 @@ Opening Quest: Chess Openings
 
 **Short description** (max 80):
 ```
-Chess openings trainer: learn 46 openings, play chess bots, analyse your games.
+Learn chess openings step by step. Beginner friendly: lessons, bots, analysis.
 ```
 
 **Full description** (max 4000):
 ```
-Learn chess openings the fun way. Opening Quest is a chess openings trainer with guided lessons, 178 opening variations, chess bots at every level and Stockfish game analysis – free, offline, with no ads.
+Learn chess openings step by step, even if you are a complete beginner. Opening Quest is a chess openings trainer that shows you every move, explains it in plain words, and then lets you practise against chess bots. Free, offline, no ads.
 
-Whether you are a beginner learning your first chess opening or a club player building an opening repertoire, Opening Quest teaches you the moves AND the ideas, then lets you practise them against chess AI opponents that get stronger every level.
+New to chess openings? Start here. An opening is the first few moves of a chess game. Opening Quest teaches each one in 3 simple steps:
 
-♟ LEARN CHESS OPENINGS STEP BY STEP
-• 46 chess openings for White and Black: Italian Game, Ruy López, Sicilian Defence (Najdorf, Dragon), French, Caro-Kann, Queen's Gambit, London System, King's Indian, Scandinavian, Vienna, King's Gambit and more
-• Guided chess lessons: a green arrow shows the next move and every move is explained in plain English
+1. LEARN – follow the green arrow, move by move
+2. PRACTISE – play the same moves from memory
+3. PLAY – a real game against a chess bot
+
+♟ CHESS OPENINGS FOR BEGINNERS
+• Every move is said in plain words: "Move your knight from g1 to f3", and why
+• "Chess words explained": a simple dictionary for words like variation, castle, gambit and Nf3
 • Wrong move? It is taken back so you can try again
-• Drills test your opening memory with no arrows
+• Clear next step on every screen, so you always know what to do
 
-📚 178 NAMED VARIATIONS
-• Learn the main lines you will meet in real games: Najdorf English Attack, Winawer, Marshall Attack, Berlin Defence, Fried Liver Attack, Evans Gambit, Stafford Gambit traps and many more
-• Every variation has its own lesson, drill and bot game
+📚 46 OPENINGS, 178 VARIATIONS
+• Openings for White and Black: Italian Game, Ruy López, Sicilian Defence (Najdorf, Dragon), French, Caro-Kann, Queen's Gambit, London System, King's Indian, Scandinavian, Vienna, King's Gambit and more
+• Named variations you will meet in real games: Evans Gambit, Fried Liver Attack, Berlin Defence, Marshall Attack, Winawer, Stafford Gambit traps and many more
+• Every variation has its own lesson, practice drill and bot game
 
 🤖 PLAY CHESS AGAINST BOTS
-• 10 levels per opening: choose the bot's opening line, play your side from memory, then beat the bot
+• 10 levels per opening, from very easy to expert
+• Play any variation you like and the bot follows your line
 • 9 chess bots with personality, from 400 rating up to full-strength Stockfish
+• 3 lives per level, stars, XP and titles: Strong Beginner, Intermediate, Advanced and Master
 • Play as White, Black or random; unfinished games are saved
-• Earn stars, XP and titles: Strong Beginner, Intermediate, Advanced and Master
 
 📈 CHESS GAME ANALYSIS
 • Import your Chess.com games by username or paste any PGN
@@ -180,12 +186,12 @@ Whether you are a beginner learning your first chess opening or a club player bu
 • Accuracy, evaluation graph, blunders and mistakes, and the best move you missed
 
 🎨 PLAY YOUR WAY
-• Advantage bar, move grades, hints and coach tips – or turn them all off
-• Confirm moves, premoves, hold-and-drag arrows, take-backs
+• Arrows, advantage bar, hints and coach tips, or turn them all off
+• Confirm moves, premoves, take-backs
 • 9 chess boards, 7 piece sets, dark mode and light mode
 • Works offline. No ads, no account, no tracking.
 
-Opening Quest is a free chess trainer for kids, teens and adults who want to improve at chess, win more games and stop getting lost in the opening.
+Opening Quest is a free chess trainer for kids, teens and adults who want to learn chess openings, improve at chess and stop getting lost in the first moves.
 
 Free and open source (GPL-3.0). Source code: https://github.com/deon20p-sudo/opening-quest
 Uses Stockfish 17.1 (GPL-3.0). Not affiliated with Chess.com.
