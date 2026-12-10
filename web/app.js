@@ -10,6 +10,7 @@ import { sfx } from './sfx.js';
 import { applyTheme, themePicker, setAppearance } from './themes.js';
 import { icon } from './icons.js';
 import { maybeShowOnboarding, showOnboarding } from './onboarding.js';
+import { glossaryHtml, levelWord } from './beginner.js';
 import { shareText, openExternal, feedbackMail, DEFAULT_SHARE, STORE_URL } from './share.js';
 
 const glyph = (x) => (/^[a-z]+$/.test(x || '') ? icon(x) : esc(x || ''));
@@ -102,6 +103,18 @@ function modal({ icon: ic, img, tone = '', title, body, buttons = [], achievemen
   m.appendChild(card);
   m.hidden = false;
 }
+/** "Chess words explained": a dictionary for people who are new to chess. */
+function showGlossary() {
+  modal({ icon: 'bulb', title: 'Chess words explained', body: glossaryHtml(), buttons: [{ label: 'Got it', primary: true }] });
+  document.querySelector('#modal .modal-card').classList.add('wide');
+}
+/** Where the player is on the Learn -> Practise -> Play road of an opening. */
+function stepState(o) {
+  const p = openingProgress(o.id);
+  const done = [!!p.lesson, !!p.drill || p.best >= 1, p.best >= 1];
+  const cur = !p.lesson ? 0 : p.best >= 1 ? 2 : done[1] ? 2 : 1;
+  return { p, done, cur };
+}
 function closeModal() { const m = document.getElementById('modal'); m.hidden = true; m.innerHTML = ''; }
 
 function confetti() {
@@ -109,21 +122,30 @@ function confetti() {
   const ctx = c.getContext('2d');
   c.width = innerWidth; c.height = innerHeight;
   // a restrained shower of brass and ivory flecks
-  const colors = ['#e0731f', '#f08a3a', '#f3f0ea', '#b8560f'];
-  const parts = Array.from({ length: 70 }, () => ({
-    x: innerWidth / 2 + (Math.random() - 0.5) * 120, y: innerHeight / 3,
-    vx: (Math.random() - 0.5) * 8, vy: -Math.random() * 9 - 3, r: Math.random() * 4 + 2,
-    c: colors[Math.floor(Math.random() * colors.length)], a: Math.random() * Math.PI, va: (Math.random() - 0.5) * 0.3,
-  }));
+  const colors = ['#e0731f', '#f08a3a', '#f3f0ea', '#ffd08a', '#8f7cf0', '#46c2a8', '#f2c94c'];
+  // two fountains from the lower corners plus a burst in the middle
+  const parts = Array.from({ length: 170 }, (_, i) => {
+    const from = i % 3; // 0 = middle, 1 = left, 2 = right
+    return {
+      x: from === 0 ? innerWidth / 2 + (Math.random() - 0.5) * 120 : from === 1 ? 0 : innerWidth,
+      y: from === 0 ? innerHeight / 3 : innerHeight * 0.8,
+      vx: from === 0 ? (Math.random() - 0.5) * 9 : (from === 1 ? 1 : -1) * (Math.random() * 7 + 3),
+      vy: from === 0 ? -Math.random() * 9 - 3 : -Math.random() * 12 - 8, r: Math.random() * 5 + 3,
+      round: Math.random() < 0.3,
+      c: colors[Math.floor(Math.random() * colors.length)], a: Math.random() * Math.PI, va: (Math.random() - 0.5) * 0.3,
+    };
+  });
   let frames = 0;
   c.style.display = 'block';
   (function step() {
     ctx.clearRect(0, 0, c.width, c.height);
     for (const p of parts) {
       p.vy += 0.22; p.x += p.vx; p.y += p.vy; p.a += p.va; p.vx *= 0.99;
-      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.fillStyle = p.c; ctx.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * 0.6); ctx.restore();
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.fillStyle = p.c; ctx.globalAlpha = Math.max(0, 1 - frames / 190);
+      if (p.round) { ctx.beginPath(); ctx.arc(0, 0, p.r / 2, 0, 6.3); ctx.fill(); } else ctx.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * 0.6);
+      ctx.restore();
     }
-    if (++frames < 150) requestAnimationFrame(step);
+    if (++frames < 190) requestAnimationFrame(step);
     else { ctx.clearRect(0, 0, c.width, c.height); c.style.display = 'none'; }
   })();
 }
@@ -165,10 +187,19 @@ const SCREENS = {
         <button class="btn primary big">${recent.p.best >= 10 ? 'Review the opening' : `Play level ${nextLevel}`}</button></div>`;
       hero.querySelector('button').onclick = () => (recent.p.best >= 10 ? show('opening', { id: recent.o.id }) : startLevel(recent.o, nextLevel));
     } else {
-      hero.innerHTML = `<img src="img/hero.jpg" alt=""><div class="hero-body"><div class="eyebrow">Opening Quest</div><h2>Master the openings</h2><p>${OPENINGS.length} openings, ten levels each. Learn the moves, then prove them against stronger opponents.</p><button class="btn primary big">Begin with the Italian Game</button></div>`;
-      hero.querySelector('button').onclick = () => show('opening', { id: 'italian' });
+      hero.innerHTML = `<img src="img/hero.jpg" alt=""><div class="hero-body"><div class="eyebrow">Start here</div><h2>Learn your first opening</h2><p>An opening is the first few moves of a chess game. We show you every move with an arrow. It takes about 2 minutes.</p><button class="btn primary big shine">${icon('book')}Start the first lesson</button></div>`;
+      hero.querySelector('button').onclick = () => startLesson(OPENINGS.find((x) => x.id === 'italian') || OPENINGS[0], 'lesson');
     }
     main.appendChild(hero);
+    // how it works: Learn -> Practise -> Play, for the opening in the hero
+    const ho = recent ? recent.o : OPENINGS.find((x) => x.id === 'italian') || OPENINGS[0];
+    const st = stepState(ho);
+    const how = h('section', 'how');
+    how.innerHTML = `<div class="how-title"><b>How it works</b><small>${esc(ho.name)}</small></div><div class="how-steps">${[
+      ['book', 'Learn', 'Follow the arrows'], ['layers', 'Practise', 'From memory'], ['sword', 'Play', 'Beat the bots'],
+    ].map(([ic, t, sub], i) => `<button class="how-step ${st.done[i] ? 'done' : ''} ${st.cur === i ? 'cur' : ''}" data-i="${i}"><span class="how-ic">${st.done[i] ? icon('check') : icon(ic)}</span><b>${i + 1}. ${t}</b><small>${sub}</small></button>`).join('<i class="how-arrow"></i>')}</div>`;
+    how.querySelectorAll('.how-step').forEach((b) => { b.onclick = () => { sfx.tap(); const i = +b.dataset.i; if (i === 0) startLesson(ho, 'lesson'); else if (i === 1) startLesson(ho, 'drill'); else show('opening', { id: ho.id, focus: 'path' }); }; });
+    main.appendChild(how);
     const grid = h('section', 'tiles');
     const tiles = [
       ['book', 'Openings', `${OPENINGS.length} to master`, 'openings', 'c1'],
@@ -182,12 +213,15 @@ const SCREENS = {
       grid.appendChild(b);
     }
     main.appendChild(grid);
+    const help = h('button', 'helpcard', `<span class="ti">${icon('bulb')}</span><div><b>New to chess words?</b><small>Opening, variation, Nf3, castle… explained simply.</small></div>${icon('next')}`);
+    help.onclick = () => { sfx.tap(); showGlossary(); };
+    main.appendChild(help);
     // mastery shelf
     const mastered = OPENINGS.filter((o) => mastery(o.id).title);
     const shelf = h('section', 'card');
     shelf.innerHTML = `<h3>Your openings</h3>` + (mastered.length
       ? mastered.map((o) => `<div class="row-line"><span>${esc(o.name)}</span>${masteryBadge(o.id)}</div>`).join('')
-      : '<p class="muted">Reach level 3 in any opening to earn the title Strong Beginner.</p>');
+      : '<p class="muted">Win level 3 in any opening to earn your first title: Strong Beginner.</p>');
     main.appendChild(shelf);
     app.append(main, tabbar('home'));
   },
@@ -229,26 +263,38 @@ const SCREENS = {
     app.append(main, tabbar('openings'));
   },
 
-  opening({ id }) {
+  opening({ id, focus }) {
     const o = OPENINGS.find((x) => x.id === id);
     if (!o) return show('openings');
     const p = openingProgress(id);
-    const top = h('header', 'subhead', `<button class="icon-btn" aria-label="Back">${icon('back')}</button><b>${esc(o.name)}</b><span></span>`);
+    const top = h('header', 'subhead', `<button class="icon-btn" aria-label="Back">${icon('back')}</button><b>${esc(o.name)}</b><button class="icon-btn" id="helpBtn" aria-label="Chess words explained">${icon('bulb')}</button>`);
     top.querySelector('button').onclick = goBack;
+    top.querySelector('#helpBtn').onclick = showGlossary;
+    const st = stepState(o);
+    const nextL = nextLevel(o);
     const main = h('main', 'opening');
     main.innerHTML = `
       <section class="ohero ${o.side}">
         <div class="ohero-top">${sideIcon(o.side)}<span class="eco">${o.eco}</span>${masteryBadge(id)}</div>
         <p>${esc(o.blurb)}</p>
         <div class="core">${coreHtml(o)}</div>
+        <button class="linkish" id="readMoves">${icon('bulb')}How do I read these moves?</button>
         <ul class="ideas">${o.ideas.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>
-        <div class="row2">
-          <button class="btn primary" id="learn">${icon('book')}${p.lesson ? 'Review' : 'Learn'}</button>
-          <button class="btn ghost" id="drill">${icon('layers')}Drill</button>
-        </div>
       </section>
-      ${o.variations && o.variations.length ? `<h3 class="path-title">Variations</h3>
-      <p class="muted path-sub">The main lines you'll meet in the ${esc(o.name)}. Learn each one, then drill it from memory.</p>
+      <h3 class="path-title">Your 3 steps</h3>
+      <div class="steps">
+        <div class="step-row ${st.done[0] ? 'done' : ''} ${st.cur === 0 ? 'cur' : ''}"><span class="step-n">${st.done[0] ? icon('check') : 1}</span>
+          <div class="step-t"><b>Learn the moves</b><small>We show every move with a green arrow. You just follow it.</small></div>
+          <button class="btn ${st.cur === 0 ? 'primary' : 'ghost'} sm" id="learn">${p.lesson ? 'Again' : 'Start'}</button></div>
+        <div class="step-row ${st.done[1] ? 'done' : ''} ${st.cur === 1 ? 'cur' : ''}"><span class="step-n">${st.done[1] ? icon('check') : 2}</span>
+          <div class="step-t"><b>Practise from memory</b><small>The same moves, without arrows. No lives to lose.</small></div>
+          <button class="btn ${st.cur === 1 ? 'primary' : 'ghost'} sm" id="drill">${p.drill ? 'Again' : 'Practise'}</button></div>
+        <div class="step-row ${st.done[2] ? 'done' : ''} ${st.cur === 2 ? 'cur' : ''}"><span class="step-n">${p.best >= 10 ? icon('check') : 3}</span>
+          <div class="step-t"><b>Play the levels</b><small>${p.best >= 10 ? 'All ten levels won!' : `A real game against a bot. Next: level ${nextL} of 10.`}</small></div>
+          <button class="btn ${st.cur === 2 ? 'primary' : 'ghost'} sm" id="playNext">${p.best >= 10 ? 'Replay' : 'Play'}</button></div>
+      </div>
+      ${o.variations && o.variations.length ? `<details class="more"${p.lesson ? ' open' : ''}><summary><div><b>Variations</b><small>${o.variations.length} other ways this opening can go · for later</small></div>${icon('next')}</summary>
+      <p class="muted path-sub">Your opponent does not always answer the same way. Each variation is one of the answers you will meet. Learn them one at a time.</p>
       <div class="vars">${o.variations.map((v, i) => {
         const vp = (p.vars || {})[v.id] || {};
         return `<div class="var-card${vp.lesson ? ' done' : ''}">
@@ -257,11 +303,13 @@ const SCREENS = {
           <p class="var-idea">${esc(v.idea)}</p>
           <div class="row2"><button class="btn primary sm" data-vl="${i}">${icon('book')}${vp.lesson ? 'Review' : 'Learn'}</button><button class="btn ghost sm" data-vd="${i}">${icon('layers')}Drill</button><button class="btn ghost sm" data-vp="${i}">${icon('sword')}Play</button></div>
         </div>`;
-      }).join('')}</div>` : ''}
-      <h3 class="path-title">Level path</h3>
-      <p class="muted path-sub">Each level's bot plays stronger. Play any variation above and the bot follows you. Tap a level to pick one line for the bot instead.</p>
+      }).join('')}</div></details>` : ''}
+      <h3 class="path-title" id="pathTitle">The 10 levels</h3>
+      <p class="muted path-sub">Win a level to unlock the next one. Each opponent is a little stronger. You can play any variation.</p>
       <div class="path"></div>`;
     main.querySelector('#learn').onclick = () => startLesson(o, 'lesson');
+    main.querySelector('#readMoves').onclick = showGlossary;
+    main.querySelector('#playNext').onclick = () => levelSheet(o, nextL);
     main.querySelector('#drill').onclick = () => startLesson(o, 'drill');
     main.querySelectorAll('[data-vl]').forEach((b) => { b.onclick = () => startLesson(o, 'lesson', o.variations[+b.dataset.vl].id); });
     main.querySelectorAll('[data-vp]').forEach((b) => { b.onclick = () => { setLevelVar(o, o.variations[+b.dataset.vp].id); levelSheet(o, nextLevel(o)); }; });
@@ -277,7 +325,7 @@ const SCREENS = {
       const node = h('div', `pnode ${L % 2 ? 'l' : 'r'} ${done ? 'done' : unlocked ? 'open' : 'locked'} ${!done && unlocked ? 'current' : ''} ${mile ? 'has-mile' : ''}`);
       node.innerHTML = `
         <button class="pcircle" aria-label="Level ${L}">${done ? icon('check') : unlocked ? L : icon('lock')}</button>
-        <div class="pinfo"><b>Level ${L}</b><small class="pbot"><img src="${botP.img}" alt="">${esc(botP.name)} · ${lv.elo}</small>
+        <div class="pinfo"><b>Level ${L}</b><small class="pbot"><img src="${botP.img}" alt="">${esc(botP.name)} · ${levelWord(lv.elo)}</small>
           <div class="pstars">${[1, 2, 3].map((i) => `<span class="${i <= stars ? 'on' : ''}">${icon('star')}</span>`).join('')}</div>
           ${done ? `<small class="var">${esc(lv.label)}</small>` : ''}</div>
         ${mile ? `<div class="pmile ${done ? 'got' : ''}">${icon(mile.icon)}${mile.title}</div>` : ''}`;
@@ -285,6 +333,7 @@ const SCREENS = {
       path.appendChild(node);
     }
     app.append(top, main);
+    if (focus === 'path') requestAnimationFrame(() => main.querySelector('#pathTitle').scrollIntoView({ block: 'start' }));
   },
 
   play() {
@@ -461,6 +510,7 @@ const SCREENS = {
           <button class="btn ghost" id="fbBtn">${icon('bulb')}Send feedback or report a bug</button>
           <button class="btn ghost" id="rateBtn">${icon('star')}Rate on Google Play</button>
           <button class="btn ghost" id="tourBtn">${icon('compass')}Show the welcome tour</button>
+          <button class="btn ghost" id="glossBtn">${icon('bulb')}Chess words explained</button>
         </div></section>
       <section class="card danger"><h3>Reset</h3><p class="muted">Delete all progress, XP and achievements on this phone.</p><button class="btn ghost" id="reset">Reset progress</button></section>
       <p class="muted center small">Opening Quest is free software (GPL-3.0) · <a href="https://github.com/deon20p-sudo/opening-quest" target="_blank" rel="noopener">Source code</a> · <a href="https://deon20p-sudo.github.io/opening-quest/privacy-policy.html" target="_blank" rel="noopener">Privacy</a><br>Stockfish 17.1 (GPLv3) · chessground (GPLv3) · chess.js (BSD) · piece sets from Lichess · sounds from Kenney (CC0)<br>Chess.com import uses their public API. Not affiliated with Chess.com.</p>`;
@@ -489,6 +539,7 @@ const SCREENS = {
     };
     main.querySelector('#rateBtn').onclick = () => openExternal(STORE_URL);
     main.querySelector('#tourBtn').onclick = () => showOnboarding();
+    main.querySelector('#glossBtn').onclick = showGlossary;
     main.querySelector('#fbBtn').onclick = () => {
       let kind = 'idea', text = '';
       modal({
@@ -598,17 +649,19 @@ function levelSheet(o, L) {
   modal({
     img: botP.img,
     title: `Level ${L} · ${botP.name}`,
-    body: `<p>Rated <b>${lv.elo}</b>. Play the <b>${esc(o.name)}</b> as ${o.side === 'w' ? 'White' : 'Black'} — play any variation you know and the bot follows it, then tries to beat you. A move that is in no variation costs a life.</p>
-      <p class="muted">You have three lives for moves that leave the opening.</p>
+    body: `<p class="lv-diff"><span class="diff">${levelWord(lv.elo)}</span> rating ${lv.elo} · you play ${o.side === 'w' ? 'White' : 'Black'}</p>
+      <ol class="lv-how"><li><b>Play the opening.</b> Make the ${esc(o.name)} moves you learned. Any variation is fine.</li><li><b>Win the game.</b> After the opening you are on your own against ${esc(botP.name)}.</li></ol>
+      <p class="lv-lives"><span class="g-hearts"><span class="on"></span><span class="on"></span><span class="on"></span></span>You have 3 lives. A move that is not part of the opening costs one.</p>
       ${mile ? `<p class="mile-note">Win to earn the title <b>${mile.title}</b> in this opening.</p>` : ''}
       ${prog ? `<p>Best result: ${prog.stars} of 3 stars</p>` : ''}
+      <details class="more sheet-more"><summary><div><b>Options</b><small>Arrows, coach and the bot's opening line</small></div>${icon('next')}</summary>
       ${(o.variations || []).length ? `<label class="sheet-var"><span>Choose bot opening line</span><select id="lvVar">
         <option value="any">Any variation — you choose as you play</option>
         <option value="level">Level ${L}'s own line (${esc(lv.label)})</option>
         ${o.variations.map((v) => `<option value="${v.id}">${esc(v.name)}</option>`).join('')}
         <option value="random">Random variation</option>
       </select></label>` : ''}
-      <div class="sheet-assists">${assistControls()}</div>`,
+      <div class="sheet-assists">${assistControls()}</div></details>`,
     buttons: [
       { label: 'Start level', primary: true, run: () => { const sel = document.getElementById('lvVar'); if (sel) setLevelVar(o, sel.value); startLevel(o, L); } },
       { label: 'Cancel' },

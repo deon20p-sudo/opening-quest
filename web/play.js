@@ -8,6 +8,7 @@ import { scoreOf } from './uci.js';
 import { sfx, buzz } from './sfx.js';
 import { themePicker } from './themes.js';
 import { icon } from './icons.js';
+import { sayMove } from './beginner.js';
 import { P, save, addXp, openingProgress, checkAchievements, touchStreak, updateRating, MILESTONES } from './progress.js';
 
 const h = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -279,9 +280,9 @@ export function openGame(root, cfg, env) {
     const m = g.move(exp);
     if (showArrow && m) board.arrows([{ from: m.from, to: m.to, brush: 'hint' }]);
     const n = Math.floor(ply() / 2) + 1;
-    if (cfg.mode === 'lesson') setInfo(`<div class="step">Move ${n}</div><b>Play ${esc(exp)}</b><p>${esc(cap(describeMove(S.game.fen(), exp)))}.</p>`);
-    else if (cfg.mode === 'drill') setInfo(`<div class="step">Move ${n}</div><b>Your move</b><p>What does the ${esc(cfg.opening.name)} play here?</p>`);
-    else setInfo(`<div class="step">Opening · move ${n}</div><b>Play the ${esc(cfg.opening.name)}</b><p>${assists.arrows ? 'Follow the arrow, or play any variation you know.' : 'Play any line of the opening from memory.'}</p>`);
+    if (cfg.mode === 'lesson') setInfo(`<div class="step">Move ${n} · follow the green arrow</div><b>${esc(sayMove(S.game.fen(), exp) || 'Play ' + exp)}</b><p>Why: it ${esc(describeMove(S.game.fen(), exp))}. <span class="written">Written as <b>${esc(exp)}</b></span></p>`);
+    else if (cfg.mode === 'drill') setInfo(`<div class="step">Move ${n} · from memory</div><b>Your move</b><p>Which move comes next in the ${esc(cfg.opening.name)}? ${S.drillMisses >= 2 ? 'Follow the arrow.' : 'No lives to lose here — just try.'}</p>`);
+    else setInfo(`<div class="step">Part 1 of 2 · the opening · move ${n}</div><b>Play the ${esc(cfg.opening.name)} moves</b><p>${assists.arrows ? 'Follow the arrow, or play any variation you know.' : 'Play the opening moves from memory. Any variation is fine.'}</p>`);
   }
 
   async function bookBotMove() {
@@ -310,7 +311,7 @@ export function openGame(root, cfg, env) {
     renderHearts();
     sfx.unlock();
     env.toast({ icon: 'check', name: 'Opening complete', desc: `Now beat ${bot.name} (${cfg.elo}).` });
-    setInfo(`<b>Opening complete!</b><p>You played the ${esc(cfg.opening.name)} correctly. Now win the game.${live ? '' : ' Analysis is off until the game ends — you can review it afterwards.'}</p>`, 'ok');
+    setInfo(`<div class="step">Part 2 of 2 · the game</div><b>Opening complete!</b><p>You played the ${esc(cfg.opening.name)} correctly. From here every move is yours — try to win.${live ? '' : ' Analysis is off until the game ends — you can review it afterwards.'}</p>`, 'ok');
     botSay('intro', {}, 0.5);
     refreshEval();
     if (S.game.turn() === botColor) botTurn();
@@ -352,6 +353,7 @@ export function openGame(root, cfg, env) {
   }
 
   async function wrongBookMove(m, exp) {
+    S.game.undo(); const fenBeforeWrong = S.game.fen(); S.game.move(m.san); // the position before the wrong move
     S.busy = true;
     S.mistakes++;
     sync();
@@ -369,7 +371,8 @@ export function openGame(root, cfg, env) {
       speak(tip, { mood: 'bad', prio: 5 });
     }
     if (cfg.mode === 'drill') S.drillMisses++;
-    setInfo(`<div class="step">Move ${n}</div><b class="bad">${esc(m.san)} is not the opening move</b><p>${cfg.mode === 'lesson' || (cfg.mode === 'level' && assists.arrows) ? `The book move is <b>${esc(exp)}</b>.` : 'Think about the ideas of the opening and try again.'}</p>`, 'bad');
+    const expWords = sayMove(fenBeforeWrong, exp);
+    setInfo(`<div class="step">Move ${n}</div><b class="bad">${esc(m.san)} is not part of this opening</b><p>${cfg.mode === 'level' ? `You lost a life (${Math.max(0, S.hearts)} left). ` : ''}${cfg.mode === 'lesson' || (cfg.mode === 'level' && assists.arrows) || (cfg.mode === 'drill' && S.drillMisses >= 2) ? `The move is <b>${esc(exp)}</b>${expWords ? `: ${esc(expWords.toLowerCase())}` : ''}.` : cfg.mode === 'level' ? 'Try another move. Stuck? Turn on arrows in the level options.' : 'Try again — after two misses we show you the arrow.'}</p>`, 'bad');
     await sleep(1100);
     if (S.over) return;
     S.game.undo();
@@ -568,6 +571,8 @@ export function openGame(root, cfg, env) {
       const vp = o.vars[vr.id] = o.vars[vr.id] || {};
       if (cfg.mode === 'lesson') { if (!vp.lesson) P.stats.lessons++; vp.lesson = true; if (perfect) o.perfectLesson = true; }
       else if (perfect) vp.drill = true;
+    } else if (cfg.mode === 'drill') {
+      o.drill = true;
     } else if (cfg.mode === 'lesson') {
       o.lesson = true;
       if (perfect) o.perfectLesson = true;

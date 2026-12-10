@@ -19,6 +19,6 @@ export function openExternal(url) {
 
 export function feedbackMail(kind, text) {
   const subject = `Opening Quest ${kind === 'bug' ? 'bug report' : 'suggestion'}`;
-  const body = `${text}\n\n---\nApp 1.8.1 · ${navigator.userAgent}`;
+  const body = `${text}\n\n---\nApp 1.9.0 · ${navigator.userAgent}`;
   return `mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
