@@ -259,7 +259,7 @@ const SCREENS = {
         </div>`;
       }).join('')}</div>` : ''}
       <h3 class="path-title">Level path</h3>
-      <p class="muted path-sub">Each level's bot plays stronger. Tap a level to choose which line it plays — its own, any variation above, or a random one.</p>
+      <p class="muted path-sub">Each level's bot plays stronger. Play any variation above and the bot follows you. Tap a level to pick one line for the bot instead.</p>
       <div class="path"></div>`;
     main.querySelector('#learn').onclick = () => startLesson(o, 'lesson');
     main.querySelector('#drill').onclick = () => startLesson(o, 'drill');
@@ -575,8 +575,15 @@ function startLevel(o, level) {
 
 /** Which line the level bots follow in this opening: 'level' (each level's own), 'random', or a variation id. */
 function levelVarChoice(o) {
-  const c = (P.settings.levelVar || {})[o.id] || 'level';
-  return c === 'level' || c === 'random' || (o.variations || []).some((v) => v.id === c) ? c : 'level';
+  // 'any' (the default): the bot follows whichever variation the player's moves lead into
+  if (!P.settings.levelVarAny) { // one-time: the old default 'level' becomes 'any'
+    const lv = P.settings.levelVar || {};
+    for (const k of Object.keys(lv)) if (lv[k] === 'level') delete lv[k];
+    P.settings.levelVarAny = true;
+  }
+  const has = (o.variations || []).length > 0;
+  const c = (P.settings.levelVar || {})[o.id] || (has ? 'any' : 'level');
+  return c === 'level' || ((c === 'any' || c === 'random') && has) || (o.variations || []).some((v) => v.id === c) ? c : has ? 'any' : 'level';
 }
 function setLevelVar(o, c) { P.settings.levelVar = { ...(P.settings.levelVar || {}), [o.id]: c }; save(); }
 
@@ -591,11 +598,12 @@ function levelSheet(o, L) {
   modal({
     img: botP.img,
     title: `Level ${L} · ${botP.name}`,
-    body: `<p>Rated <b>${lv.elo}</b>. Play the <b>${esc(o.name)}</b> as ${o.side === 'w' ? 'White' : 'Black'} — the bot plays its side of the opening line you choose below, then tries to beat you.</p>
+    body: `<p>Rated <b>${lv.elo}</b>. Play the <b>${esc(o.name)}</b> as ${o.side === 'w' ? 'White' : 'Black'} — play any variation you know and the bot follows it, then tries to beat you. A move that is in no variation costs a life.</p>
       <p class="muted">You have three lives for moves that leave the opening.</p>
       ${mile ? `<p class="mile-note">Win to earn the title <b>${mile.title}</b> in this opening.</p>` : ''}
       ${prog ? `<p>Best result: ${prog.stars} of 3 stars</p>` : ''}
       ${(o.variations || []).length ? `<label class="sheet-var"><span>Choose bot opening line</span><select id="lvVar">
+        <option value="any">Any variation — you choose as you play</option>
         <option value="level">Level ${L}'s own line (${esc(lv.label)})</option>
         ${o.variations.map((v) => `<option value="${v.id}">${esc(v.name)}</option>`).join('')}
         <option value="random">Random variation</option>
@@ -636,10 +644,14 @@ SCREENS.game = (params) => {
     const lv = o.levels[params.level - 1];
     const vs = o.variations || [];
     const variation = params.variation === 'random' && vs.length ? vs[Math.floor(Math.random() * vs.length)] : vs.find((v) => v.id === params.variation);
+    const any = params.variation === 'any' && vs.length > 0;
     cfg = {
-      mode: 'level', opening: o, level: params.level, line: variation ? variation.moves : lv.moves, userColor: o.side, variation,
+      mode: 'level', opening: o, level: params.level, line: variation ? variation.moves : any ? vs[0].moves : lv.moves, userColor: o.side, variation, anyLine: any,
+      // every line the player may follow: the chosen one first, then the variations, then the level and main lines
+      alts: [...(variation ? [variation] : []), ...vs.filter((v) => v !== variation),
+        { name: '', moves: lv.moves }, ...(o.main ? [{ name: '', moves: o.main }] : []), { name: '', moves: o.levels[9].moves }],
       bot: botById(LEVEL_BOTS[params.level - 1]), elo: lv.elo, assists: params.assists,
-      title: o.name, subtitle: `Level ${params.level} of 10${variation ? ` · ${variation.name}` : ''}`,
+      title: o.name, subtitle: `Level ${params.level} of 10${variation ? ` · ${variation.name}` : any ? ' · any variation' : ''}`,
     };
   } else {
     const bot = botById(params.botId);

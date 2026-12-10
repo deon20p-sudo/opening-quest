@@ -29,7 +29,32 @@ export function openGame(root, cfg, env) {
   const confirmOn = !!P.settings.confirmMove;
   const premoveOn = !!P.settings.premove;
   const bot = cfg.bot;
-  const line = cfg.line || [];
+  let line = cfg.line || [];
+  // Level games accept any known line of the opening: when the player's move leaves the
+  // current line but follows another one, the game switches to that line.
+  const alts = cfg.mode === 'level' ? (cfg.alts || []) : [];
+  function switchLine() {
+    const played = S.game.history(); // includes the move just made
+    const hit = alts.find((a) => a.moves !== line && a.moves.length >= played.length && played.every((x, i) => a.moves[i] === x));
+    if (!hit) return false;
+    setLine(hit, true);
+    return true;
+  }
+  function setLine(a, announce) {
+    line = a.moves;
+    if (announce && a.name) env.toast({ icon: 'check', name: a.name, desc: 'Playing this variation now.' });
+  }
+  /** Names the variation in the header once the moves played fit only one of them. */
+  function nameLine() {
+    if (!alts.length) return;
+    const played = S.game.history();
+    const fit = alts.filter((a) => a.name && a.moves.length >= played.length && played.every((x, i) => a.moves[i] === x));
+    const cur = alts.find((a) => a.moves === line && a.name);
+    const name = fit.length === 1 && (cfg.anyLine || fit[0].moves === line) ? fit[0].name : cur && !cfg.anyLine ? cur.name : cfg.anyLine && fit.length > 1 ? 'any variation' : '';
+    cfg.subtitle = `Level ${cfg.level} of 10${name ? ` · ${name}` : ''}`;
+    const small = title.querySelector('small');
+    if (small) small.textContent = cfg.subtitle;
+  }
   const S = {
     game: new Chess(),
     phase: line.length ? 'book' : 'play',
@@ -256,7 +281,7 @@ export function openGame(root, cfg, env) {
     const n = Math.floor(ply() / 2) + 1;
     if (cfg.mode === 'lesson') setInfo(`<div class="step">Move ${n}</div><b>Play ${esc(exp)}</b><p>${esc(cap(describeMove(S.game.fen(), exp)))}.</p>`);
     else if (cfg.mode === 'drill') setInfo(`<div class="step">Move ${n}</div><b>Your move</b><p>What does the ${esc(cfg.opening.name)} play here?</p>`);
-    else setInfo(`<div class="step">Opening · move ${n}</div><b>Play the ${esc(cfg.opening.name)}</b><p>${assists.arrows ? 'Follow the arrow, or play it from memory.' : 'Play the opening from memory.'}</p>`);
+    else setInfo(`<div class="step">Opening · move ${n}</div><b>Play the ${esc(cfg.opening.name)}</b><p>${assists.arrows ? 'Follow the arrow, or play any variation you know.' : 'Play any line of the opening from memory.'}</p>`);
   }
 
   async function bookBotMove() {
@@ -264,10 +289,16 @@ export function openGame(root, cfg, env) {
     S.busy = true; sync();
     await sleep(cfg.mode === 'lesson' ? 450 : 600);
     if (t !== S.token || S.over) return;
+    if (cfg.anyLine) { // the bot picks one of the variations that still fit the moves played
+      const played = S.game.history();
+      const fit = alts.filter((a) => a.name && a.moves.length > played.length && played.every((x, i) => a.moves[i] === x));
+      if (fit.length && !fit.some((a) => a.moves === line && Math.random() < 0.5)) setLine(fit[Math.floor(Math.random() * fit.length)], false);
+    }
     const san = expected();
     const m = S.game.move(san);
     S.busy = false;
     afterMove(m, true);
+    nameLine();
     if (ply() >= line.length) return bookComplete();
     showBookArrow();
   }
@@ -306,9 +337,10 @@ export function openGame(root, cfg, env) {
 
     if (S.phase === 'book') {
       const exp = line[ply() - 1];
-      if (m.san !== exp) return wrongBookMove(m, exp);
+      if (m.san !== exp && !switchLine()) return wrongBookMove(m, exp);
       S.grades[ply() - 1] = { key: 'book' };
       afterMove(m, false);
+      nameLine();
       board.badge(m.to, 'correct');
       if (ply() >= line.length) return bookComplete();
       return bookBotMove();
