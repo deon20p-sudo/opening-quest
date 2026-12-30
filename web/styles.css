@@ -730,7 +730,9 @@ body::before { content: ''; position: fixed; inset: -20%; z-index: -1; pointer-e
 .w-row { display: flex; align-items: center; gap: 8px; }
 .watch .w-play { background: var(--brass); border-color: transparent; color: #fff; }
 .w-time { margin-left: auto; font: 500 13px var(--sans); font-variant-numeric: tabular-nums; color: #cfc4b5; }
-.w-speed { min-width: 52px; height: 40px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.08); color: #f3f0ea; font: 600 14px var(--sans); }
+.w-speed.on { background: var(--brass) !important; border-color: transparent !important; color: #fff !important; }
+.w-time { white-space: nowrap; }
+.w-speed { min-width: 46px; height: 40px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.08); color: #f3f0ea; font: 600 14px var(--sans); }
 .w-chaps { display: flex; gap: 6px; margin: 10px 0 0; }
 .w-chaps button { flex: 1; min-height: 38px; padding: 6px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.1); background: none; color: #cfc4b5; font: 500 13px var(--sans); }
 .w-chaps button.on { background: rgba(240, 138, 58, 0.18); border-color: rgba(240, 138, 58, 0.6); color: #ffd3ab; }

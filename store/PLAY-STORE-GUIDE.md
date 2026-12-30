@@ -7,7 +7,7 @@ Your links are filled in: privacy policy https://deon20p-sudo.github.io/opening-
 
 | File | What it's for |
 |---|---|
-| `dist/OpeningQuest-1.10.0.aab` | The app bundle you upload (signed with your upload key, targets Android 16 / API 36) |
+| `dist/OpeningQuest-1.10.1.aab` | The app bundle you upload (signed with your upload key, targets Android 16 / API 36) |
 | `android/upload-keystore.jks` + `android/upload-keystore-password.txt` | Your **upload key**. Back both up (USB stick + cloud). If you lose them you must ask Google to reset the key. Never share them. |
 | `store/graphics/icon-512.png` | App icon (512 × 512) |
 | `store/graphics/feature-graphic-1024x500.png` | Feature graphic (1024 × 500) |
@@ -224,11 +224,11 @@ Uses Stockfish 17.1 (GPL-3.0). Not affiliated with Chess.com.
 ## Step 7 – Closed test (needed before production for new personal accounts)
 
 1. Testing → **Closed testing** → Create track (e.g. "Testers") → **Create new release**.
-2. Upload `dist/OpeningQuest-1.10.0.aab`.
-3. Release name: `1.10.0`. Release notes:
+2. Upload `dist/OpeningQuest-1.10.1.aab`.
+3. Release name: `1.10.1`. Release notes:
    ```
    <en-US>
-   • New: a video for every opening! See the moves, a sample win and how good the opening is.
+   • New: a video for every opening! See the moves, a sample win and how good the opening is. Play it at 2x speed or in slow motion.
    • 6 new gambits: Halloween, Alien, Muzio, Blackmar-Diemer, Englund and Latvian, each with 4 variations and 10 levels.
    • Now 52 openings and 202 variations.
    </en-US>

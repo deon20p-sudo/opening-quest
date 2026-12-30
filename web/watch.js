@@ -379,13 +379,13 @@ export function openWatch(root, cfg) {
     <div class="w-top"><button class="icon-btn" id="wBack" aria-label="Back">${icon('back')}</button><b>${esc(cfg.variation ? cfg.variation.name : cfg.opening.name)}</b><button class="icon-btn" id="wSound"></button></div>
     <div class="w-stage"><canvas class="w-canvas" role="img" aria-label="Video of the ${esc(cfg.opening.name)}"></canvas><span class="w-big" id="wBig" hidden></span></div>
     <div class="w-bar"><input type="range" id="wSeek" min="0" max="${film.total.toFixed(2)}" step="0.01" value="0" aria-label="Position in the video">
-      <div class="w-row"><button class="icon-btn" id="wPrev" aria-label="Previous move">${icon('prev')}</button><button class="icon-btn w-play" id="wPlay"></button><button class="icon-btn" id="wNext" aria-label="Next move">${icon('next')}</button><span class="w-time" id="wTime"></span><button class="w-speed" id="wSpeed" aria-label="Speed"></button></div>
+      <div class="w-row"><button class="icon-btn" id="wPrev" aria-label="Previous move">${icon('prev')}</button><button class="icon-btn w-play" id="wPlay"></button><button class="icon-btn" id="wNext" aria-label="Next move">${icon('next')}</button><span class="w-time" id="wTime"></span><button class="w-speed" data-s="0.5" aria-label="Slow motion, half speed">0.5×</button><button class="w-speed" data-s="2" aria-label="Double speed">2×</button></div>
       ${film.chapters.length > 1 ? `<div class="w-chaps">${film.chapters.map((c, i) => `<button data-c="${i}">${esc(c.name)}</button>`).join('')}</div>` : ''}
       <button class="btn primary big" id="wLearn">Learn these moves</button></div>`;
   root.appendChild(el);
   const $ = (s) => el.querySelector(s), cv = $('.w-canvas'), c = cv.getContext('2d');
   let t = 0, playing = true, last = 0, raf = 0, paint = null, dead = false, muted = !P.settings.sound, heard = -1;
-  const SPEEDS = [1, 1.5, 0.5]; let speed = SPEEDS.includes(P.settings.watchSpeed) ? P.settings.watchSpeed : 1;
+  let speed = [0.5, 2].includes(P.settings.watchSpeed) ? P.settings.watchSpeed : 1; // both buttons off = normal speed
 
   const size = () => { const k = Math.min(3, window.devicePixelRatio || 1), w = cv.clientWidth; if (!w) return; cv.width = Math.round(w * k); cv.height = Math.round(w * k * H / W); frame(); };
   const ro = new ResizeObserver(size);
@@ -424,7 +424,7 @@ export function openWatch(root, cfg) {
   const seek = (x) => { t = clamp(x, 0, film.total); heard = -1; frame(); if (!playing) setPlaying(false); };
   const step = (d) => { setPlaying(false); const S = film.segs, i = S.findIndex((s) => t < s.t0 + s.dur), j = clamp((i < 0 ? S.length - 1 : i) + d, 0, S.length - 1); seek(S[j].t0 + Math.min(1, S[j].dur * 0.8)); };
   const drawSound = () => { $('#wSound').innerHTML = muted ? MUTE : SOUND; $('#wSound').setAttribute('aria-label', muted ? 'Turn sound on' : 'Turn sound off'); };
-  const drawSpeed = () => { $('#wSpeed').textContent = `${speed}×`; };
+  const drawSpeed = () => el.querySelectorAll('.w-speed').forEach((b) => { const on = +b.dataset.s === speed; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   $('#wBack').onclick = cfg.onBack;
   // a tap on the picture pauses too; the sign fades at once so it never covers the board
   const flash = () => { const b = $('#wBig'); b.innerHTML = playing ? PLAY : PAUSE; b.hidden = true; void b.offsetWidth; b.hidden = false; };
@@ -433,7 +433,7 @@ export function openWatch(root, cfg) {
   $('#wPrev').onclick = () => step(-1); $('#wNext').onclick = () => step(1);
   $('#wSeek').oninput = (e) => seek(+e.target.value);
   $('#wSound').onclick = () => { muted = !muted; if (!muted && !P.settings.sound) { P.settings.sound = true; save(); } drawSound(); };
-  $('#wSpeed').onclick = () => { speed = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]; P.settings.watchSpeed = speed; save(); drawSpeed(); };
+  el.querySelectorAll('.w-speed').forEach((b) => { b.onclick = () => { speed = speed === +b.dataset.s ? 1 : +b.dataset.s; P.settings.watchSpeed = speed; save(); drawSpeed(); }; });
   el.querySelectorAll('.w-chaps button').forEach((b) => { b.onclick = () => { seek(film.chapters[+b.dataset.c].t + 0.01); setPlaying(true); }; });
   $('#wLearn').onclick = cfg.onLearn;
   const hidden = () => { if (document.hidden) setPlaying(false); };
