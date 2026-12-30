@@ -18,6 +18,7 @@ const TONE = {
   inaccuracy: ['#e8c34a', '?!'], mistake: ['#f0913a', '?'], blunder: ['#f0453a', '??'], mate: ['#a8d94a', '#'],
 };
 const LEAD = 0.16;
+const SPEEDS = [0.5, 1, 1.5, 2];
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const mix = (a, b, k) => a + (b - a) * k;
@@ -378,14 +379,14 @@ export function openWatch(root, cfg) {
   el.innerHTML = `
     <div class="w-top"><button class="icon-btn" id="wBack" aria-label="Back">${icon('back')}</button><b>${esc(cfg.variation ? cfg.variation.name : cfg.opening.name)}</b><button class="icon-btn" id="wSound"></button></div>
     <div class="w-stage"><canvas class="w-canvas" role="img" aria-label="Video of the ${esc(cfg.opening.name)}"></canvas><span class="w-big" id="wBig" hidden></span></div>
-    <div class="w-bar"><input type="range" id="wSeek" min="0" max="${film.total.toFixed(2)}" step="0.01" value="0" aria-label="Position in the video">
-      <div class="w-row"><button class="icon-btn" id="wPrev" aria-label="Previous move">${icon('prev')}</button><button class="icon-btn w-play" id="wPlay"></button><button class="icon-btn" id="wNext" aria-label="Next move">${icon('next')}</button><span class="w-time" id="wTime"></span><button class="w-speed" data-s="0.5" aria-label="Slow motion, half speed">0.5×</button><button class="w-speed" data-s="2" aria-label="Double speed">2×</button></div>
+    <div class="w-bar"><div class="w-seek"><input type="range" id="wSeek" min="0" max="${film.total.toFixed(2)}" step="0.01" value="0" aria-label="Position in the video"><span class="w-time" id="wTime"></span></div>
+      <div class="w-row"><button class="icon-btn" id="wPrev" aria-label="Previous move">${icon('prev')}</button><button class="icon-btn w-play" id="wPlay"></button><button class="icon-btn" id="wNext" aria-label="Next move">${icon('next')}</button><div class="w-speeds" role="group" aria-label="Speed">${SPEEDS.map((x) => `<button class="w-speed" data-s="${x}">${x.toFixed(1)}x</button>`).join('')}</div></div>
       ${film.chapters.length > 1 ? `<div class="w-chaps">${film.chapters.map((c, i) => `<button data-c="${i}">${esc(c.name)}</button>`).join('')}</div>` : ''}
       <button class="btn primary big" id="wLearn">Learn these moves</button></div>`;
   root.appendChild(el);
   const $ = (s) => el.querySelector(s), cv = $('.w-canvas'), c = cv.getContext('2d');
   let t = 0, playing = true, last = 0, raf = 0, paint = null, dead = false, muted = !P.settings.sound, heard = -1;
-  let speed = [0.5, 2].includes(P.settings.watchSpeed) ? P.settings.watchSpeed : 1; // both buttons off = normal speed
+  let speed = SPEEDS.includes(P.settings.watchSpeed) ? P.settings.watchSpeed : 1;
 
   const size = () => { const k = Math.min(3, window.devicePixelRatio || 1), w = cv.clientWidth; if (!w) return; cv.width = Math.round(w * k); cv.height = Math.round(w * k * H / W); frame(); };
   const ro = new ResizeObserver(size);
@@ -433,7 +434,7 @@ export function openWatch(root, cfg) {
   $('#wPrev').onclick = () => step(-1); $('#wNext').onclick = () => step(1);
   $('#wSeek').oninput = (e) => seek(+e.target.value);
   $('#wSound').onclick = () => { muted = !muted; if (!muted && !P.settings.sound) { P.settings.sound = true; save(); } drawSound(); };
-  el.querySelectorAll('.w-speed').forEach((b) => { b.onclick = () => { speed = speed === +b.dataset.s ? 1 : +b.dataset.s; P.settings.watchSpeed = speed; save(); drawSpeed(); }; });
+  el.querySelectorAll('.w-speed').forEach((b) => { b.onclick = () => { speed = +b.dataset.s; P.settings.watchSpeed = speed; save(); drawSpeed(); }; });
   el.querySelectorAll('.w-chaps button').forEach((b) => { b.onclick = () => { seek(film.chapters[+b.dataset.c].t + 0.01); setPlaying(true); }; });
   $('#wLearn').onclick = cfg.onLearn;
   const hidden = () => { if (document.hidden) setPlaying(false); };
