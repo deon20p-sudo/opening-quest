@@ -8,6 +8,7 @@ import { Chess } from '../web/vendor/chess.mjs';
 import { UciClient } from '../web/uci.js';
 import { chooseMove, botSettings } from '../web/bot.js';
 import { BOTS, LEVEL_BOTS, say, botById } from '../web/bots.js';
+import { APP_VERSION, isNewer, pendingUpdate } from '../web/update.js';
 import { gradeMove, explain, describeMove, analyseGame, winPct, moveAccuracy } from '../web/analysis.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -15,6 +16,24 @@ const data = JSON.parse(fs.readFileSync(path.join(here, '..', 'web', 'data', 'op
 let failures = 0;
 const check = (name, fn) => { try { fn(); console.log('  ok  ', name); } catch (e) { failures++; console.log('  FAIL', name, '—', e.message); } };
 
+console.log('Update message');
+check('version numbers are compared as numbers', () => {
+  assert.ok(isNewer('1.10.0', '1.9.0')); assert.ok(isNewer('2.0', '1.99.9')); assert.ok(isNewer('1.11.1', '1.11'));
+  assert.ok(!isNewer('1.11.0', '1.11.0')); assert.ok(!isNewer('1.11', '1.11.0')); assert.ok(!isNewer('1.9.0', '1.10.0'));
+  for (const bad of [undefined, null, 5, '', 'abc', '9.9.9<b>', '9'.repeat(50)]) assert.ok(!isNewer(bad, '1.0.0'), String(bad));
+});
+check('the message shows for newer versions only, and "Later" hides it for 3 days', () => {
+  const day = 86400e3, now = 1e12, s = { latest: '1.12.0' };
+  assert.equal(pendingUpdate(s, now, '1.11.0'), '1.12.0'); assert.equal(pendingUpdate(s, now, '1.12.0'), null); assert.equal(pendingUpdate({}, now, '1.11.0'), null);
+  const l = { ...s, later: '1.12.0', laterAt: now };
+  assert.equal(pendingUpdate(l, now + day, '1.11.0'), null); assert.equal(pendingUpdate(l, now + 4 * day, '1.11.0'), '1.12.0');
+  assert.equal(pendingUpdate({ ...l, latest: '1.13.0' }, now + day, '1.11.0'), '1.13.0');
+});
+check('all version numbers match, and the website never offers an unreleased one', () => {
+  const read = (f) => fs.readFileSync(path.join(here, '..', f), 'utf8');
+  assert.ok(read('android/AndroidManifest.xml').includes(`versionName="${APP_VERSION}"`)); assert.ok(read('android/build.sh').includes(`OpeningQuest-${APP_VERSION}.apk`)); assert.ok(read('ios/project.yml').includes(`"${APP_VERSION}"`));
+  assert.ok(!isNewer(JSON.parse(read('docs/version.json')).latest, APP_VERSION));
+});
 console.log('Opening data');
 check(`${data.openings.length} openings, 10 levels each`, () => {
   assert.ok(data.openings.length >= 40);

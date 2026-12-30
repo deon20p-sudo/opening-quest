@@ -739,3 +739,13 @@ body::before { content: ''; position: fixed; inset: -20%; z-index: -1; pointer-e
 .w-chaps button { flex: 1; min-height: 38px; padding: 6px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.1); background: none; color: #cfc4b5; font: 500 13px var(--sans); }
 .w-chaps button.on { background: rgba(240, 138, 58, 0.18); border-color: rgba(240, 138, 58, 0.6); color: #ffd3ab; }
 .w-bar .btn.big { margin-top: 10px; width: 100%; }
+
+/* 1.11.0 — "A new version is ready" */
+.updatecard { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 12px 14px; margin-bottom: 12px; border-radius: var(--r); background: var(--surface); border: 1px solid var(--accent); color: var(--ink); }
+.updatecard .ti { flex: none; width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; background: var(--brass-soft); color: var(--brass); }
+.updatecard .ti .ic { width: 20px; height: 20px; }
+.updatecard > div:not(.update-btns) { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.updatecard b { font-size: 14.5px; }
+.updatecard small { color: var(--ink-2); font-size: 12.5px; }
+.update-btns { flex: 1 0 100%; display: flex; gap: 10px; }
+.update-btns .btn { flex: 1; min-height: 44px; }

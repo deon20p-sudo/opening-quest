@@ -7,7 +7,7 @@ Your links are filled in: privacy policy https://deon20p-sudo.github.io/opening-
 
 | File | What it's for |
 |---|---|
-| `dist/OpeningQuest-1.10.2.aab` | The app bundle you upload (signed with your upload key, targets Android 16 / API 36) |
+| `dist/OpeningQuest-1.11.0.aab` | The app bundle you upload (signed with your upload key, targets Android 16 / API 36) |
 | `android/upload-keystore.jks` + `android/upload-keystore-password.txt` | Your **upload key**. Back both up (USB stick + cloud). If you lose them you must ask Google to reset the key. Never share them. |
 | `store/graphics/icon-512.png` | App icon (512 × 512) |
 | `store/graphics/feature-graphic-1024x500.png` | Feature graphic (1024 × 500) |
@@ -224,13 +224,11 @@ Uses Stockfish 17.1 (GPL-3.0). Not affiliated with Chess.com.
 ## Step 7 – Closed test (needed before production for new personal accounts)
 
 1. Testing → **Closed testing** → Create track (e.g. "Testers") → **Create new release**.
-2. Upload `dist/OpeningQuest-1.10.2.aab`.
-3. Release name: `1.10.2`. Release notes:
+2. Upload `dist/OpeningQuest-1.11.0.aab`.
+3. Release name: `1.11.0`. Release notes:
    ```
    <en-US>
-   • New: a video for every opening! See the moves, a sample win and how good the opening is. Choose the speed: 0.5x, 1.0x, 1.5x or 2.0x.
-   • 6 new gambits: Halloween, Alien, Muzio, Blackmar-Diemer, Englund and Latvian, each with 4 variations and 10 levels.
-   • Now 52 openings and 202 variations.
+   • New: the app now tells you when a new version is ready, so you never miss new openings.
    </en-US>
    ```
 4. **Testers** tab → create an email list with **at least 12 Gmail addresses** (friends, family, chess club, or communities like r/AndroidClosedTesting).
@@ -270,3 +268,8 @@ Production → **Create new release** → upload the same (or a newer) `.aab` �
 - "Opening Quest" may be similar to other app names. That's allowed, but if Google flags it, add your own twist.
 - Don't use the Chess.com logo anywhere. Mentioning the name with "Not affiliated with Chess.com" is fine.
 - Every year Google raises the minimum target API (currently Android 16 / API 36). Updates must keep up.
+
+## After every release: turn on the "new version" message
+
+People with version 1.11.0 or later see "A new version is ready" when `docs/version.json` holds a higher version than theirs.
+Change the number there **only after the new version can be downloaded from Google Play** (approved, and rolled out to 100%), then push to GitHub. If you change it earlier, people press Update and find nothing to update.

@@ -13,6 +13,7 @@ import { maybeShowOnboarding, showOnboarding } from './onboarding.js';
 import { glossaryHtml, levelWord } from './beginner.js';
 import { openWatch, drawPoster, filmLength, PLAY } from './watch.js';
 import { shareText, openExternal, feedbackMail, DEFAULT_SHARE, STORE_URL } from './share.js';
+import { APP_VERSION, checkForUpdate, updateToOffer, remindLater } from './update.js';
 
 const glyph = (x) => (/^[a-z]+$/.test(x || '') ? icon(x) : esc(x || ''));
 const portrait = (b, cls = '') => `<img class="portrait ${cls}" src="${b.img}" alt="" loading="lazy">`;
@@ -173,11 +174,24 @@ function masteryBadge(id) {
   return m.title ? `<span class="mastery">${icon(m.title.icon)}${m.title.title}</span>` : '';
 }
 
+/** "A new version is ready" card on the home screen (Android only). */
+function updateCard() {
+  const v = updateToOffer();
+  if (!v) return null;
+  const c = h('section', 'updatecard', `<span class="ti">${icon('download')}</span><div><b>A new version is ready</b><small>Version ${esc(v)} is on Google Play. You have ${APP_VERSION}. Your progress is kept.</small></div><div class="update-btns"><button class="btn primary sm">Update</button><button class="btn ghost sm">Later</button></div>`);
+  const [go, later] = c.querySelectorAll('button');
+  go.onclick = () => { sfx.tap(); openExternal(STORE_URL); };
+  later.onclick = () => { sfx.tap(); remindLater(); c.remove(); };
+  return c;
+}
+
 // ---------- screens ----------
 const SCREENS = {
   home() {
     app.appendChild(header());
     const main = h('main', 'home');
+    const upd = updateCard();
+    if (upd) main.appendChild(upd);
     // continue card: most recently progressed opening
     const recent = OPENINGS.map((o) => ({ o, p: P.openings[o.id] })).filter((x) => x.p && (x.p.lesson || x.p.best)).sort((a, b) => (b.p.best || 0) - (a.p.best || 0))[0];
     const hero = h('section', 'hero');
@@ -770,6 +784,12 @@ async function boot() {
   checkAchievements(achCtx());
   show('home');
   maybeShowOnboarding();
+  checkForUpdate().then(() => { // the answer can arrive while the home screen is open
+    const home = app.querySelector('main.home');
+    if (!home || home.querySelector('.updatecard')) return;
+    const c = updateCard();
+    if (c) home.prepend(c);
+  });
   // warm up the engines in the background so the first game starts instantly
   setTimeout(() => engines(), 400);
 }
