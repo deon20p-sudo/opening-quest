@@ -11,6 +11,7 @@ import { applyTheme, themePicker, setAppearance } from './themes.js';
 import { icon } from './icons.js';
 import { maybeShowOnboarding, showOnboarding } from './onboarding.js';
 import { glossaryHtml, levelWord } from './beginner.js';
+import { openWatch, drawPoster, filmLength, PLAY } from './watch.js';
 import { shareText, openExternal, feedbackMail, DEFAULT_SHARE, STORE_URL } from './share.js';
 
 const glyph = (x) => (/^[a-z]+$/.test(x || '') ? icon(x) : esc(x || ''));
@@ -281,6 +282,7 @@ const SCREENS = {
         <button class="linkish" id="readMoves">${icon('bulb')}How do I read these moves?</button>
         <ul class="ideas">${o.ideas.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>
       </section>
+      <button class="film" id="watch"><canvas width="720" height="405"></canvas><span class="film-play">${PLAY}</span><span class="film-t"><b>Watch it in action</b><small>The moves, a sample win, how good it is · ${filmLength({ opening: o, show: o.show })}</small></span></button>
       <h3 class="path-title">Your 3 steps</h3>
       <div class="steps">
         <div class="step-row ${st.done[0] ? 'done' : ''} ${st.cur === 0 ? 'cur' : ''}"><span class="step-n">${st.done[0] ? icon('check') : 1}</span>
@@ -298,7 +300,7 @@ const SCREENS = {
       <div class="vars">${o.variations.map((v, i) => {
         const vp = (p.vars || {})[v.id] || {};
         return `<div class="var-card${vp.lesson ? ' done' : ''}">
-          <div class="var-head"><b>${esc(v.name)}</b>${vp.drill ? `<span class="learned">${icon('check')}Mastered</span>` : vp.lesson ? `<span class="learned">${icon('check')}Learned</span>` : ''}</div>
+          <div class="var-head"><b>${esc(v.name)}</b><button class="var-watch" data-vw="${i}" aria-label="Watch ${esc(v.name)}">${PLAY}Watch</button>${vp.drill ? `<span class="learned">${icon('check')}Mastered</span>` : vp.lesson ? `<span class="learned">${icon('check')}Learned</span>` : ''}</div>
           <div class="core var-moves">${movesHtml(v.moves, o.side, o.coreLen)}</div>
           <p class="var-idea">${esc(v.idea)}</p>
           <div class="row2"><button class="btn primary sm" data-vl="${i}">${icon('book')}${vp.lesson ? 'Review' : 'Learn'}</button><button class="btn ghost sm" data-vd="${i}">${icon('layers')}Drill</button><button class="btn ghost sm" data-vp="${i}">${icon('sword')}Play</button></div>
@@ -309,6 +311,9 @@ const SCREENS = {
       <div class="path"></div>`;
     main.querySelector('#learn').onclick = () => startLesson(o, 'lesson');
     main.querySelector('#readMoves').onclick = showGlossary;
+    main.querySelector('#watch').onclick = () => { sfx.tap(); show('watch', { id }); };
+    main.querySelectorAll('[data-vw]').forEach((b) => { b.onclick = () => { sfx.tap(); show('watch', { id, variation: o.variations[+b.dataset.vw].id }); }; });
+    drawPoster(main.querySelector('.film canvas'), { opening: o, show: o.show }).catch(() => {});
     main.querySelector('#playNext').onclick = () => levelSheet(o, nextL);
     main.querySelector('#drill').onclick = () => startLesson(o, 'drill');
     main.querySelectorAll('[data-vl]').forEach((b) => { b.onclick = () => startLesson(o, 'lesson', o.variations[+b.dataset.vl].id); });
@@ -334,6 +339,17 @@ const SCREENS = {
     }
     app.append(top, main);
     if (focus === 'path') requestAnimationFrame(() => main.querySelector('#pathTitle').scrollIntoView({ block: 'start' }));
+  },
+
+  /** The cinematic video of an opening or of one variation. */
+  watch({ id, variation }) {
+    const o = OPENINGS.find((x) => x.id === id);
+    if (!o) return show('openings');
+    const v = variation && (o.variations || []).find((x) => x.id === variation);
+    current = openWatch(app, {
+      opening: o, variation: v, show: v ? null : o.show, onBack: goBack,
+      onLearn: () => { sfx.tap(); stack.pop(); startLesson(o, 'lesson', v ? v.id : undefined); },
+    });
   },
 
   play() {
@@ -740,6 +756,10 @@ async function boot() {
       const vars = await (await fetch('data/variations.json')).json();
       for (const o of OPENINGS) o.variations = vars[o.id] || [];
     } catch { for (const o of OPENINGS) o.variations = []; }
+    try {
+      const films = await (await fetch('data/showcase.json')).json();
+      for (const o of OPENINGS) o.show = films[o.id];
+    } catch { /* the videos then show the moves only */ }
   } catch (e) {
     app.innerHTML = `<p class="error center">Could not load openings: ${esc(e.message)}</p>`;
     return;

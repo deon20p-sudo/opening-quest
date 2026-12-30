@@ -41,7 +41,8 @@ try {
     localStorage.setItem(k, JSON.stringify(p));`);
   await send('Page.navigate', { url: URL0 }); await sleep(1800);
   await shot('1-home');
-  await tab('Openings'); await shot('2-openings');
+  await js(`__oq.show('watch', { id: 'stafford' }); await new Promise((r) => setTimeout(r, 1500)); __oq.current.pause(); const f = __oq.current.film.segs.find((s) => s.tone === 'mate'); __oq.current.seek(f.t0 + 1); await new Promise((r) => setTimeout(r, 300));`); await shot('2-watch');
+  await js(`__oq.show('home')`); await tab('Openings');
   await js(`document.querySelector('.ocard, [class*=card]').click(); await new Promise(r=>setTimeout(r,500)); document.querySelector('.vars').scrollIntoView(); window.scrollBy(0,-70);`); await shot('3-variations');
   await js(`window.scrollTo(0,0); document.querySelectorAll('.pcircle')[3].click(); await new Promise(r=>setTimeout(r,500)); [...document.querySelectorAll('.modal button')].find(x=>/Start|Play/.test(x.textContent)).click(); await new Promise(r=>setTimeout(r,2500));`);
   await shot('4-level-game');

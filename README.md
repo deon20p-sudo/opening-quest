@@ -1,12 +1,12 @@
 # Opening Quest ♞
 
-A mobile chess trainer: learn 46 openings, beat 10 levels of each, play characterful bots and get your Chess.com games analysed.
+A mobile chess trainer: learn 52 openings, beat 10 levels of each, play characterful bots and get your Chess.com games analysed.
 
 ## Install (Android)
 Copy `dist/OpeningQuest-1.6.0.apk` to your phone (it installs over earlier versions and keeps your progress) and open it. Android will ask you to allow installing apps from that source (Files / Chrome) the first time.
 
 ## What's inside
-- **46 openings** (22 as White, 24 as Black), each with a description, key ideas and the main line.
+- **52 openings** (26 as White, 26 as Black), each with a description, key ideas and the main line.
 - **Lessons**: a green arrow shows your next move, each move is explained, and a wrong move gets a red ✕ next to the piece and is taken back.
 - **Drills**: the same line with no arrows (the arrow appears after 2 misses).
 - **10 levels per opening**: every level's bot answers with a *different* variation and plays stronger (400 → 2200). Play the opening (three lives for moves that leave it), then beat the bot. Stars: win · no opening mistakes · no take-backs/hints. Titles: Strong Beginner (level 3), Intermediate (5), Advanced (8), Master (10).

@@ -75,7 +75,7 @@ Why that's correct: Apple counts data as *collected* only if it's kept longer th
 
 **Promotional text** (170, can change any time):
 ```
-46 openings, 10 bot levels each, Stockfish game analysis. No ads, no account.
+52 openings, 10 bot levels each, Stockfish game analysis. No ads, no account.
 ```
 
 **Description:** use the same full description as in `PLAY-STORE-GUIDE.md`.

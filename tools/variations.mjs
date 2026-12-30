@@ -275,6 +275,42 @@ const V = {
     ['4.Nf3', 'd4 Nf6 c4 e5 dxe5 Ng4 Nf3 Bc5 e3 Nc6 Be2 Ngxe5 Nxe5 Nxe5 O-O O-O Nc3 Re8 b3 a5', 'Bishop to c5 eyes f2; recapture on e5 with a knight.'],
     ['Fajarowicz (3...Ne4)', 'd4 Nf6 c4 e5 dxe5 Ne4 Nf3 Nc6 a3 d6 exd6 Bxd6 Nbd2 Bf5 Nxe4 Bxe4 e3 Qe7', 'A tricky knight jump to e4 and fast development.'],
   ],
+  'blackmar-diemer': [
+    ['Euwe Defence (5...e6)', 'd4 d5 e4 dxe4 Nc3 Nf6 f3 exf3 Nxf3 e6 Bg5 Be7 Bd3 Nbd7 O-O O-O Qe1', 'Black is solid. Put the bishop on d3 and bring the queen from e1 to h4.'],
+    ['Bogoljubow Defence (5...g6)', 'd4 d5 e4 dxe4 Nc3 Nf6 f3 exf3 Nxf3 g6 Bc4 Bg7 O-O O-O Qe1 Nc6 Qh4', 'Castle, play Qe1-h4 and line up against the black king.'],
+    ['Teichmann Defence (5...Bg4)', 'd4 d5 e4 dxe4 Nc3 Nf6 f3 exf3 Nxf3 Bg4 h3 Bxf3 Qxf3 c6 Be3 e6 Bd3', 'Ask the bishop at once with h3, then enjoy the two bishops.'],
+    ['Gunderam Defence (5...Bf5)', 'd4 d5 e4 dxe4 Nc3 Nf6 f3 exf3 Nxf3 Bf5 Ne5 e6 g4 Bg6 Bg2 c6 h4', 'Jump to e5 and chase the bishop with your g- and h-pawns.'],
+  ],
+  muzio: [
+    ['Accepted, 8.d3', 'e4 e5 f4 exf4 Nf3 g5 Bc4 g4 O-O gxf3 Qxf3 Qf6 e5 Qxe5 d3 Bh6 Nc3 Ne7 Bd2', 'A knight down, White brings out every piece and attacks down the f-file.'],
+    ['Double Muzio', 'e4 e5 f4 exf4 Nf3 g5 Bc4 g4 O-O gxf3 Qxf3 Qf6 e5 Qxe5 Bxf7+ Kxf7 d4 Qxd4+ Be3', 'Give the bishop as well! The black king is stuck in the open.'],
+    ['Black plays 5...d5', 'e4 e5 f4 exf4 Nf3 g5 Bc4 g4 O-O d5 exd5 gxf3 Qxf3 Bd6 d3', 'Take the pawn with exd5 and then take back on f3 with the queen.'],
+    ['Queen to e7 (6...Qe7)', 'e4 e5 f4 exf4 Nf3 g5 Bc4 g4 O-O gxf3 Qxf3 Qe7 d4 Nc6 Nc3', 'Build the big centre and develop fast. Black is still asleep on the queenside.'],
+  ],
+  halloween: [
+    ['Knight back to g6', 'e4 e5 Nf3 Nc6 Nc3 Nf6 Nxe5 Nxe5 d4 Ng6 e5 Ng8 Bc4 d5 Bxd5 c6 Bb3', 'The pawns push both knights away and White owns the centre.'],
+    ['Knight back to c6', 'e4 e5 Nf3 Nc6 Nc3 Nf6 Nxe5 Nxe5 d4 Nc6 d5 Ne5 f4 Ng6 e5 Ng8 d6', 'Keep hitting the knight: d5, f4, e5 and d6.'],
+    ['Pin with 5...Ng6 and 6...Qe7', 'e4 e5 Nf3 Nc6 Nc3 Nf6 Nxe5 Nxe5 d4 Ng6 e5 Qe7 Qe2 Ng8 h4', 'Defend e5 with the queen, then push the h-pawn at the g6 knight.'],
+    ['Counter with 6...Bb4', 'e4 e5 Nf3 Nc6 Nc3 Nf6 Nxe5 Nxe5 d4 Nc6 d5 Bb4 dxc6 Nxe4 Qd4', 'Black\'s best defence. Centralise the queen and hit e4 and g7 together.'],
+  ],
+  alien: [
+    ['Bishop to f5', 'e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nf6 Ng5 h6 Nxf7 Kxf7 Nf3 Bf5 Ne5+ Kg8 Bc4+ e6 g4', 'Check, check, then push g4 to chase the bishop.'],
+    ['Pawn to g6', 'e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nf6 Ng5 h6 Nxf7 Kxf7 Nf3 g6 Ne5+ Kg7 Bc4 e6 O-O', 'The knight on e5 and the bishop on c4 squeeze the black king.'],
+    ['Pawn to e6', 'e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nf6 Ng5 h6 Nxf7 Kxf7 Nf3 e6 Ne5+ Ke8 Bd3', 'The king steps back, but it can no longer castle. Aim the bishop at g6.'],
+    ['Pin with ...Bg4', 'e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nf6 Ng5 h6 Nxf7 Kxf7 Nf3 Bg4 Ne5+ Kg8 Nxg4', 'The pin does not work: Ne5 is check and wins the bishop back.'],
+  ],
+  englund: [
+    ['Queen raid (main line)', 'd4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3', 'The queen grabs b2. If White answers Nc3!, retreat safely to a3.'],
+    ['The checkmate trap', 'd4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Bc3 Bb4 Qd2 Bxc3 Qxc3 Qc1#', 'The famous trap: 6.Bc3? loses at once to ...Bb4 and ...Qc1 mate.'],
+    ['Hartlaub–Charlick (2...d6)', 'd4 e5 dxe5 d6 exd6 Bxd6 Nf3 Nf6 Bg5 h6 Bh4 Nc6', 'Give the pawn for good and develop all your pieces quickly.'],
+    ['Soller Gambit (3...f6)', 'd4 e5 dxe5 Nc6 Nf3 f6 exf6 Nxf6 Bg5 h6 Bh4 Bc5', 'Open the f-file and put the bishop on c5, looking at f2.'],
+  ],
+  latvian: [
+    ['Main line (3.Nxe5 Qf6)', 'e4 e5 Nf3 f5 Nxe5 Qf6 d4 d6 Nc4 fxe4 Nc3 Qg6', 'Win the pawn back on e4 and put the queen on g6.'],
+    ['Leonhardt (4.Nc4)', 'e4 e5 Nf3 f5 Nxe5 Qf6 Nc4 fxe4 Nc3 Qf7 Ne3 c6', 'White hurries to hit e4. Step back to f7 and prepare ...d5.'],
+    ['Bishop attack (3.Bc4)', 'e4 e5 Nf3 f5 Bc4 fxe4 Nxe5 d5 Qh5+ g6 Nxg6 Nf6', 'Total chaos: answer the queen check with ...g6 and ...Nf6.'],
+    ['White takes on f5', 'e4 e5 Nf3 f5 exf5 e4 Ne5 Nf6 Be2 d6 Bh5+ Ke7', 'Push e4 to kick the knight, then hit it again with ...d6.'],
+  ],
 };
 
 const data = JSON.parse(readFileSync(new URL('../web/data/openings.json', import.meta.url)));

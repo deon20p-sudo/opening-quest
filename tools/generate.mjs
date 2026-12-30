@@ -80,7 +80,11 @@ async function buildOpening(eng, op) {
   let pool = cands.filter((c) => c.cp >= bestCp - 220).map((c) => ({ first: [c.uci], score: c.cp }));
 
   // Not enough different first replies: add a second deviation one bot move later.
-  if (pool.length < 10) {
+  // Forced openings (one sensible reply) accept weaker replies until ten different lines exist.
+  const base = pool.slice();
+  for (const cap of [200, 500, 900]) {
+    if (pool.length >= 10) break;
+    pool = base.slice();
     const extra = [];
     for (const p of pool.slice(0, 4)) {
       const h = new Chess(devFen);
@@ -88,10 +92,10 @@ async function buildOpening(eng, op) {
       const reply = await bestMove(eng, h.fen());
       toSan(h, reply.uci);
       if (h.isGameOver()) continue;
-      const alts = await eng.analyse(h.fen(), 6, DEPTH - 1);
+      const alts = await eng.analyse(h.fen(), cap > 200 ? 12 : 6, DEPTH - 1);
       const top = alts[0].cp;
       for (const a of alts.slice(1)) {
-        if (a.cp < top - 200) continue;
+        if (a.cp < top - cap) continue;
         extra.push({ first: [p.first[0], reply.uci, a.uci], score: Math.min(p.score, a.cp) - 1 });
       }
     }
@@ -131,16 +135,25 @@ async function buildOpening(eng, op) {
 const eng = new Uci();
 await eng.init();
 const out = [];
-const only = process.argv[2];
+// node tools/generate.mjs a,b,c builds only those openings and merges them into the file.
+const only = process.argv[2] && process.argv[2].split(',');
 const t0 = Date.now();
 for (const op of CATALOG) {
-  if (only && op.id !== only) continue;
+  if (only && !only.includes(op.id)) continue;
   const o = await buildOpening(eng, op);
   out.push(o);
   console.log(`${op.id.padEnd(16)} ${o.levels.map((l) => l.label.split(' ').slice(1).join(' ')).join(' | ')}  (${((Date.now() - t0) / 1000).toFixed(0)}s)`);
 }
 eng.quit();
-if (!only) {
+if (only) {
+  const d = JSON.parse(fs.readFileSync(OUT, 'utf8'));
+  const made = Object.fromEntries(out.map((o) => [o.id, o]));
+  const old = Object.fromEntries(d.openings.map((o) => [o.id, o]));
+  // curated main lines of openings already in the file are kept
+  d.openings = CATALOG.map((c) => (made[c.id] ? { ...(old[c.id]?.main ? { main: old[c.id].main } : {}), ...made[c.id] } : old[c.id])).filter(Boolean);
+  fs.writeFileSync(OUT, JSON.stringify(d));
+  console.log('merged', out.length, 'of', d.openings.length);
+} else {
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
   fs.writeFileSync(OUT, JSON.stringify({ version: 1, levelElo: LEVEL_ELO, openings: out }));
   console.log('wrote', OUT, out.length, 'openings');

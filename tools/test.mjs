@@ -140,6 +140,18 @@ const mateFen = 'r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq -
   check('rating settings', () => { assert.equal(botSettings(1500).mode, 'limit'); assert.equal(botSettings(800).mode, 'soft'); });
 }
 {
+  check('every opening has a video: legal sample game that ends well for the learner', () => {
+    const films = JSON.parse(fs.readFileSync(path.join(here, '..', 'web', 'data', 'showcase.json'), 'utf8'));
+    for (const o of data.openings) {
+      const f = films[o.id]; assert.ok(f, o.id + ' has no video data');
+      const g = new Chess(); f.show.moves.forEach((m) => assert.ok(g.move(m), o.id + ' ' + m));
+      assert.equal(f.show.moves.slice(0, o.coreLen).join(' '), o.core, o.id + ' sample game is not this opening');
+      assert.equal(g.isCheckmate(), f.show.mate, o.id);
+      assert.equal(f.show.ev.length, f.show.moves.length, o.id); assert.equal(f.main.ev.length, (o.main || o.levels[9].moves).length, o.id);
+      const end = f.show.ev.at(-1); assert.ok(o.side === 'w' ? end >= 80 : end <= 20, `${o.id} ends at ${end}`);
+      assert.equal(f.test.w + f.test.d + f.test.l, 240, o.id);
+    }
+  });
   check('curated main lines are legal and end on the user move', () => {
     for (const o of data.openings.filter((x) => x.main)) {
       const g = new Chess(); o.main.forEach((m) => assert.ok(g.move(m), o.id + ' ' + m));

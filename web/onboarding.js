@@ -3,7 +3,7 @@ import { P, save } from './progress.js';
 import { icon } from './icons.js';
 
 const SLIDES = [
-  { icon: 'knight', title: 'Welcome to Opening Quest', text: 'Learn 46 chess openings and their main variations, one move at a time, then prove them against bots.' },
+  { icon: 'knight', title: 'Welcome to Opening Quest', text: 'Learn 52 chess openings and their main variations, one move at a time, then prove them against bots.' },
   { icon: 'book', title: 'Learn, then drill', text: 'Open any opening and tap <b>Learn</b>: the green arrow shows each move and Coach Lila explains it. <b>Drill</b> tests you from memory. Every variation has its own lesson and drill.' },
   { icon: 'trophy', title: '10 levels per opening', text: 'Tap a level and <b>choose the bot\'s opening line</b>. Play your side of the book moves (three lives for mistakes), then beat the bot. Stars and titles unlock as you climb.' },
   { icon: 'sword', title: 'Play any bot', text: 'The <b>Play</b> tab has 9 bots from 400 up to full-strength Stockfish. Leave mid-game and it\'s saved for later.' },

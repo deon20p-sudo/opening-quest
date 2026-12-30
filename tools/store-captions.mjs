@@ -11,9 +11,9 @@ const out = resolve(process.argv[3] || 'store/screenshots/phone');
 mkdirSync(out, { recursive: true });
 
 const CAPTIONS = {
-  '1-home': ['Master chess openings', '46 openings · 10 levels each · free'],
-  '2-openings': ['Every opening you need', 'For White and for Black'],
-  '3-variations': ['178 named variations', 'Najdorf, Marshall, Winawer and more'],
+  '1-home': ['Master chess openings', '52 openings · 10 levels each · free'],
+  '2-watch': ['Watch openings win', 'A video for every opening and variation'],
+  '3-variations': ['202 named variations', 'Najdorf, Marshall, Winawer and more'],
   '4-level-game': ['Prove it against bots', 'Play the book, then win the game'],
   '5-bots': ['Bots up to Stockfish', '9 opponents from 400 to full strength'],
   '6-review': ['Stockfish game analysis', 'Import Chess.com games, find your mistakes'],

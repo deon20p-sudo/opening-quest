@@ -7,7 +7,7 @@ Your links are filled in: privacy policy https://deon20p-sudo.github.io/opening-
 
 | File | What it's for |
 |---|---|
-| `dist/OpeningQuest-1.9.0.aab` | The app bundle you upload (signed with your upload key, targets Android 16 / API 36) |
+| `dist/OpeningQuest-1.10.0.aab` | The app bundle you upload (signed with your upload key, targets Android 16 / API 36) |
 | `android/upload-keystore.jks` + `android/upload-keystore-password.txt` | Your **upload key**. Back both up (USB stick + cloud). If you lose them you must ask Google to reset the key. Never share them. |
 | `store/graphics/icon-512.png` | App icon (512 × 512) |
 | `store/graphics/feature-graphic-1024x500.png` | Feature graphic (1024 × 500) |
@@ -168,10 +168,14 @@ New to chess openings? Start here. An opening is the first few moves of a chess 
 • Wrong move? It is taken back so you can try again
 • Clear next step on every screen, so you always know what to do
 
-📚 46 OPENINGS, 178 VARIATIONS
-• Openings for White and Black: Italian Game, Ruy López, Sicilian Defence (Najdorf, Dragon), French, Caro-Kann, Queen's Gambit, London System, King's Indian, Scandinavian, Vienna, King's Gambit and more
+📚 52 OPENINGS, 202 VARIATIONS
+• Openings for White and Black: Italian Game, Ruy López, Sicilian Defence (Najdorf, Dragon), French, Caro-Kann, Queen's Gambit, London System, King's Indian, Scandinavian, Vienna, King's Gambit, Halloween Gambit, Alien Gambit, Englund Gambit and more
 • Named variations you will meet in real games: Evans Gambit, Fried Liver Attack, Berlin Defence, Marshall Attack, Winawer, Stafford Gambit traps and many more
 • Every variation has its own lesson, practice drill and bot game
+
+🎬 WATCH EVERY OPENING IN ACTION
+• A short cinematic video for every opening and variation: the moves, a sample win and how good the opening really is
+• Pause, slow down or step move by move
 
 🤖 PLAY CHESS AGAINST BOTS
 • 10 levels per opening, from very easy to expert
@@ -220,11 +224,13 @@ Uses Stockfish 17.1 (GPL-3.0). Not affiliated with Chess.com.
 ## Step 7 – Closed test (needed before production for new personal accounts)
 
 1. Testing → **Closed testing** → Create track (e.g. "Testers") → **Create new release**.
-2. Upload `dist/OpeningQuest-1.9.0.aab`.
-3. Release name: `1.9.0`. Release notes:
+2. Upload `dist/OpeningQuest-1.10.0.aab`.
+3. Release name: `1.10.0`. Release notes:
    ```
    <en-US>
-   First release: 46 openings, 10 levels each, 9 bots, Chess.com game analysis, boards, piece sets, light mode.
+   • New: a video for every opening! See the moves, a sample win and how good the opening is.
+   • 6 new gambits: Halloween, Alien, Muzio, Blackmar-Diemer, Englund and Latvian, each with 4 variations and 10 levels.
+   • Now 52 openings and 202 variations.
    </en-US>
    ```
 4. **Testers** tab → create an email list with **at least 12 Gmail addresses** (friends, family, chess club, or communities like r/AndroidClosedTesting).
@@ -241,7 +247,7 @@ Uses Stockfish 17.1 (GPL-3.0). Not affiliated with Chess.com.
 | Describe the engagement you received from testers | Testers played lessons and level games over the two weeks, tried the bots at different ratings and imported their Chess.com games for analysis. [add numbers from the Statistics page if you have them] |
 | Summary of feedback, and how you collected it | I collected feedback through messages and a short form. Testers liked the opening lessons and bot personalities; they asked for [e.g. stronger bots / bigger buttons]. |
 | Who is the intended audience? | Chess players aged 13+ – beginners to club players – who want to learn openings and improve their games. |
-| How does your app provide value to users? | It teaches 46 chess openings step by step, lets players practise them against bots of increasing strength, and analyses their real games with Stockfish to explain mistakes – free, offline, with no ads or account. |
+| How does your app provide value to users? | It teaches 52 chess openings step by step, lets players practise them against bots of increasing strength, and analyses their real games with Stockfish to explain mistakes – free, offline, with no ads or account. |
 | How many installs do you expect in the first year? | (pick a realistic range, e.g.) 1,000 – 10,000 |
 | What changes did you make based on testing? | [list fixes, e.g. made bots stronger, moved review buttons under the board, added light mode] |
 | How did you decide the app is ready for production? | All testers could complete lessons and games without crashes, the feedback was addressed, and Play Console's pre-launch report showed no critical issues. |
